@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f4a63">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Presupuesto de mano de obra eléctrica</title>
+<style>
+/* ===== Estilos generales: tema claro, azul/gris industrial ===== */
+:root{--ink:#1d2733;--mute:#5b6b7b;--steel:#2f4a63;--blue:#1f5fa8;--bg:#eef1f4;--card:#fff;--line:#cdd5dd;--warn:#a85a00;--warnbg:#fff4e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--steel);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:1.25rem;font-weight:650}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.8}
+main{max-width:1000px;margin:0 auto;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;border-radius:5px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+button.del{color:#a32;padding:3px 8px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--line);margin-top:6px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;margin-bottom:-2px}
+.tabs button.on{border-bottom-color:var(--blue);font-weight:650;color:var(--blue)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-top:0;padding:14px}
+.panel.on{display:block}
+h2{font-size:1.05rem;margin:0 0 10px;color:var(--steel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
+label.chk{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:.95rem}
+input,select,textarea{font:inherit;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;width:100%}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:80px}
+.alert{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 10px;margin:10px 0;font-size:.9rem;display:none}
+.alert.on{display:block}
+/* ===== Tabla de cómputo ===== */
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;font-size:.8rem;color:var(--mute);border-bottom:2px solid var(--line);padding:4px}
+td{padding:3px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input,td select{padding:4px 6px}
+.num{text-align:right}
+.sub{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:6px}
+tr.adic{background:var(--warnbg)}
+.tot{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:460px;margin-left:auto;font-variant-numeric:tabular-nums}
+.tot .r{text-align:right}
+.tot .big{font-size:1.2rem;font-weight:700;border-top:2px solid var(--steel);padding-top:4px;color:var(--steel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}
+.row label{min-width:140px;flex:1}
+.hint{font-size:.82rem;color:var(--mute)}
+#msg{font-size:.85rem;color:var(--blue);min-height:1.2em}
+/* ===== Impresión / PDF: oculta botones y muestra todo ===== */
+@media print{
+  body{background:#fff;font-size:12px}
+  .no-print,.tabs,.col-act{display:none!important}
+  header{background:none;color:#000;padding:0 0 8px;border-bottom:2px solid #000}
+  .panel{display:block!important;border:0;padding:6px 0;page-break-inside:avoid}
+  input,select,textarea{border:0;padding:0;appearance:none;-webkit-appearance:none;background:none}
+  table{min-width:0}tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Presupuesto de mano de obra eléctrica</h1>
+  <p>Instalaciones domiciliarias y comerciales · Córdoba, Argentina</p>
+</header>
+
+<main>
+<!-- ===== Barra de acciones ===== -->
+<div class="bar no-print">
+  <button class="pri" onclick="guardar()">Guardar borrador</button>
+  <button onclick="cargar()">Cargar borrador</button>
+  <button onclick="exportar()">Exportar JSON</button>
+  <button onclick="document.getElementById('imp').click()">Importar JSON</button>
+  <input type="file" id="imp" accept=".json" hidden>
+  <button onclick="window.print()">Imprimir / PDF</button>
+  <button onclick="whatsapp()">Copiar para WhatsApp</button>
+  <button onclick="nuevo()">Nuevo</button>
+</div>
+<div id="msg" class="no-print" role="status"></div>
+
+<div class="tabs no-print" id="tabs">
+  <button data-t="p1" class="on">Datos</button>
+  <button data-t="p2">Relevamiento</button>
+  <button data-t="p3">Cómputo</button>
+  <button data-t="p4">Cláusulas</button>
+</div>
+
+<!-- ===== 1. Datos del encabezado ===== -->
+<section class="panel on" id="p1">
+  <h2>Datos del presupuesto</h2>
+  <div class="grid">
+    <label>Electricista<input data-k="electricista" placeholder="Nombre y apellido"></label>
+    <label>Matrícula ERSeP<input data-k="matricula" placeholder="N.º de matrícula"></label>
+    <label>Categoría
+      <select data-k="categoria" id="categoria">
+        <option>Categoría III (hasta 10 kW)</option>
+        <option>Categoría II</option>
+        <option>Categoría I</option>
+      </select></label>
+    <label class="chk"><input type="checkbox" data-k="firmaSup">Requiere firma de Categoría I/II</label>
+    <label>Cliente / Estudio de arquitectura<input data-k="cliente"></label>
+    <label>Ubicación de obra<input data-k="ubicacion" placeholder="Dirección, barrio, Córdoba"></label>
+    <label>Tipo de obra
+      <select data-k="tipo"><option>Vivienda</option><option>Local comercial</option><option>Galpón</option></select></label>
+    <label>Fecha<input type="date" data-k="fecha" id="fecha"></label>
+    <label>Validez (días)<input type="number" min="1" data-k="validez" id="validez" value="15"></label>
+    <label>Formato de moneda
+      <select data-k="formato" id="formato"><option value="2">ARS con centavos</option><option value="0">ARS sin centavos</option></select></label>
+    <label>Modalidad
+      <select data-k="modalidad" id="modalidad">
+        <option value="mo">Solo mano de obra</option>
+        <option value="mat">Mano de obra y materiales</option></select></label>
+  </div>
+  <p class="hint" id="vence"></p>
+</section>
+
+<!-- ===== 2. Checklist de relevamiento ===== -->
+<section class="panel" id="p2">
+  <h2>Relevamiento rápido</h2>
+  <div class="grid">
+    <label>Suministro<select data-k="suministro"><option>Monofásico</option><option>Trifásico</option></select></label>
+    <label>Potencia estimada (kW)<input type="number" min="0" step="0.1" data-k="kw" id="kw"></label>
+    <label>Acometida<select data-k="acometida"><option>Aérea</option><option>Subterránea</option><option>Existente, a verificar</option></select></label>
+    <label>Puesta a tierra<select data-k="pat"><option>A ejecutar</option><option>Existente, a verificar</option></select></label>
+    <label>Cantidad de tableros<input type="number" min="0" data-k="ntab"></label>
+    <label>Cantidad de circuitos<input type="number" min="0" data-k="ncir"></label>
+    <label>Altura de trabajo<select data-k="altura"><option>Hasta 3 m</option><option>Entre 3 y 5 m</option><option>Más de 5 m</option></select></label>
+    <label class="chk"><input type="checkbox" data-k="andamios">Requiere andamios / elevador</label>
+    <label class="chk"><input type="checkbox" data-k="ciea">Requiere CIEA / adecuación de instalación existente</label>
+  </div>
+  <label style="margin-top:10px">Observaciones<textarea data-k="obs"></textarea></label>
+  <div class="alert" id="alertCat"></div>
+</section>
+
+<!-- ===== 3. Cómputo y mano de obra ===== -->
+<section class="panel" id="p3">
+  <h2>Cómputo y mano de obra</h2>
+  <div class="bar no-print">
+    <button onclick="plantilla('dom')">Plantilla domiciliaria</button>
+    <button onclick="plantilla('com')">Plantilla comercial / galpón</button>
+    <button onclick="agregar()">+ Agregar fila</button>
+  </div>
+  <p class="hint no-print">Los valores de las plantillas son de ejemplo: reemplazalos por tu lista de precios.</p>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Sector</th><th>Rubro / ítem</th><th>Unidad</th><th>Cant.</th><th>Valor unit.</th><th class="num">Subtotal</th><th title="Adicional / requiere validación">Adic.</th><th class="col-act"></th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+
+  <div class="row">
+    <label>Recargo por altura / andamios
+      <select data-k="recTipo" id="recTipo"><option value="none">Sin recargo</option><option value="pct">Porcentaje (%)</option><option value="fijo">Monto fijo (ARS)</option></select></label>
+    <label>Valor del recargo<input type="number" min="0" step="any" data-k="recVal" id="recVal" value="0"></label>
+    <label>Anticipo (%)<input type="number" min="0" max="100" data-k="hAnt" id="hAnt" value="40"></label>
+    <label>Avance intermedio (%)<input type="number" min="0" max="100" data-k="hAv" id="hAv" value="30"></label>
+  </div>
+
+  <div class="tot" id="tot"></div>
+</section>
+
+<!-- ===== 4. Exclusiones y cláusula normativa ===== -->
+<section class="panel" id="p4">
+  <h2>Exclusiones y cláusula normativa</h2>
+  <label>Cláusula normativa
+    <textarea data-k="clNorm" id="clNorm"></textarea></label>
+  <label style="margin-top:10px">Exclusiones
+    <textarea data-k="clExc" id="clExc"></textarea></label>
+  <label style="margin-top:10px">Materiales (se muestra cuando la modalidad es «Solo mano de obra»)
+    <textarea data-k="clMat" id="clMat"></textarea></label>
+</section>
+</main>
+
+<script>
+/* ===== Constantes y estado ===== */
+const KEY = 'presupuestoElectrico';
+const SECTORES = ['Tableros', 'Interior', 'Galpón/Comercio', 'Exterior/Cartelería'];
+const UNIDADES = ['boca', 'ml', 'tablero', 'unidad', 'global'];
+let filas = []; // cada fila: {s, i, u, q, p, a}
+
+const TEXTOS = {
+  norm: 'Las tareas se ejecutan conforme a la Ley Provincial N.º 10.281 y la normativa del ERSeP aplicable, por profesional matriculado. Los cálculos, la categoría de matrícula requerida y las incumbencias deben ser validados técnicamente antes de ejecutar la obra; este presupuesto no reemplaza el proyecto ni la documentación técnica exigible.',
+  exc: 'Quedan excluidos: trabajos de albañilería (canaletas, amure, revoques, pintura), alquiler o provisión de elevadores y andamios (salvo que se detalle), cambios de arquitectura o de proyecto posteriores a este presupuesto, trámites y tasas ante la distribuidora o el ERSeP, y reparación de instalaciones existentes no relevadas.',
+  mat: 'El presente presupuesto contempla solo mano de obra. Los materiales deben ser normalizados (con sello de seguridad eléctrica vigente) y provistos por el comitente en obra, en tiempo y forma.'
+};
+
+const PLANTILLAS = {
+  dom: [
+    ['Tableros', 'Tablero seccional completo con protecciones', 'tablero', 1, 180000],
+    ['Tableros', 'Puesta a tierra: jabalina y conexionado', 'global', 1, 120000],
+    ['Interior', 'Boca de iluminación', 'boca', 14, 14000],
+    ['Interior', 'Boca de tomacorriente', 'boca', 20, 14000],
+    ['Interior', 'Boca de punto y combinación', 'boca', 6, 12000],
+    ['Interior', 'Cañería y cableado de alimentación', 'ml', 60, 3500],
+    ['Exterior/Cartelería', 'Luminaria exterior', 'unidad', 4, 15000],
+    ['Exterior/Cartelería', 'Conexión de acometida a pilar', 'global', 1, 150000]
+  ],
+  com: [
+    ['Tableros', 'Tablero general', 'tablero', 1, 350000],
+    ['Tableros', 'Tablero seccional', 'tablero', 2, 220000],
+    ['Tableros', 'Puesta a tierra y mediciones', 'global', 1, 180000],
+    ['Interior', 'Boca de iluminación', 'boca', 20, 15000],
+    ['Interior', 'Boca de tomacorriente', 'boca', 16, 15000],
+    ['Galpón/Comercio', 'Luminaria tipo campana', 'unidad', 12, 28000],
+    ['Galpón/Comercio', 'Bandeja portacables', 'ml', 40, 9000],
+    ['Galpón/Comercio', 'Toma industrial', 'unidad', 4, 32000],
+    ['Exterior/Cartelería', 'Alimentación de cartel luminoso', 'global', 1, 90000]
+  ]
+};
+
+/* ===== Utilidades ===== */
+const $ = id => document.getElementById(id);
+const num = v => parseFloat(v) || 0;
+// Formatea a pesos argentinos según el selector de formato
+function money(n) {
+  const d = parseInt($('formato').value);
+  return new Intl.NumberFormat('es-AR', {style: 'currency', currency: 'ARS',
+    minimumFractionDigits: d, maximumFractionDigits: d}).format(n);
+}
+function aviso(t) { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 4000); }
+const opts = (lista, sel) => lista.map(x => `<option${x === sel ? ' selected' : ''}>${x}</option>`).join('');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/* ===== Tabla de filas ===== */
+function dibujar() {
+  $('filas').innerHTML = filas.map((r, n) => `
+    <tr class="${r.a ? 'adic' : ''}" data-n="${n}">
+      <td><select data-f="s">${opts(SECTORES, r.s)}</select></td>
+      <td><input data-f="i" value="${esc(r.i)}"></td>
+      <td><select data-f="u">${opts(UNIDADES, r.u)}</select></td>
+      <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:75px"></td>
+      <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:110px"></td>
+      <td class="sub">${money(num(r.q) * num(r.p))}</td>
+      <td><input data-f="a" type="checkbox" ${r.a ? 'checked' : ''}></td>
+      <td class="col-act"><button class="del" data-del="${n}" title="Eliminar fila">✕</button></td>
+    </tr>`).join('');
+  totales();
+}
+function agregar() { filas.push({s: SECTORES[1], i: '', u: 'boca', q: 1, p: 0, a: false}); dibujar(); }
+function plantilla(k) {
+  if (filas.length && !confirm('Esto reemplaza las filas actuales. ¿Continuar?')) return;
+  filas = PLANTILLAS[k].map(([s, i, u, q, p]) => ({s, i, u, q, p, a: false}));
+  dibujar();
+}
+// Edición de filas (delegación de eventos sobre el tbody)
+$('filas').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const tr = e.target.closest('tr'), r = filas[tr.dataset.n];
+  r[f] = f === 'a' ? e.target.checked : e.target.value;
+  if (f === 'a') tr.classList.toggle('adic', r.a);
+  tr.querySelector('.sub').textContent = money(num(r.q) * num(r.p));
+  totales();
+});
+$('filas').addEventListener('click', e => {
+  if (e.target.dataset.del !== undefined) { filas.splice(e.target.dataset.del, 1); dibujar(); }
+});
+
+/* ===== Cálculo de totales, recargo e hitos de pago ===== */
+function calcular() {
+  let base = 0, adic = 0; const porSector = {};
+  filas.forEach(r => {
+    const s = num(r.q) * num(r.p);
+    r.a ? adic += s : base += s;
+    porSector[r.s] = (porSector[r.s] || 0) + s;
+  });
+  const items = base + adic, t = $('recTipo').value;
+  const rec = t === 'pct' ? items * num($('recVal').value) / 100 : t === 'fijo' ? num($('recVal').value) : 0;
+  const total = items + rec;
+  const ant = total * num($('hAnt').value) / 100, av = total * num($('hAv').value) / 100;
+  return {base, adic, rec, total, ant, av, cierre: total - ant - av, porSector};
+}
+function totales() {
+  const c = calcular();
+  const lin = (a, b, cls = '') => `<div class="${cls}">${a}</div><div class="r ${cls}">${b}</div>`;
+  $('tot').innerHTML =
+    SECTORES.filter(s => c.porSector[s] !== undefined).map(s => lin(s, money(c.porSector[s]))).join('') +
+    lin('Ítems base', money(c.base)) +
+    lin('Adicionales (a validar)', money(c.adic)) +
+    lin('Recargo altura / andamios', money(c.rec)) +
+    lin('Total mano de obra', money(c.total), 'big') +
+    lin('Anticipo', money(c.ant)) +
+    lin('Avance intermedio', money(c.av)) +
+    lin('Cierre de obra', money(c.cierre));
+}
+
+/* ===== Avisos y textos dependientes ===== */
+function actualizar() {
+  // Vencimiento del presupuesto
+  const f = $('fecha').value;
+  if (f) {
+    const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + num($('validez').value));
+    $('vence').textContent = 'Válido hasta el ' + d.toLocaleDateString('es-AR') + '.';
+  }
+  // Aviso si la potencia supera el límite de Categoría III
+  const a = $('alertCat');
+  const sup = num($('kw').value) > 10 && $('categoria').value.startsWith('Categoría III');
+  a.classList.toggle('on', sup);
+  a.textContent = sup ? 'La potencia estimada supera 10 kW: verificá la categoría de matrícula y quién debe firmar.' : '';
+  // Cláusula de materiales solo en modalidad "solo mano de obra"
+  $('clMat').closest('label').style.display = $('modalidad').value === 'mo' ? '' : 'none';
+  document.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
+  dibujar();
+}
+document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', actualizar));
+document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('change', actualizar));
+
+/* ===== Pestañas ===== */
+$('tabs').addEventListener('click', e => {
+  const t = e.target.dataset.t; if (!t) return;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === e.target));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === t));
+  actualizar();
+});
+
+/* ===== Guardar / cargar / exportar / importar ===== */
+function recolectar() {
+  const campos = {};
+  document.querySelectorAll('[data-k]').forEach(el => campos[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value);
+  return {campos, filas};
+}
+function aplicar(d) {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = d.campos[el.dataset.k]; if (v === undefined) return;
+    el.type === 'checkbox' ? el.checked = v : el.value = v;
+  });
+  filas = d.filas || []; actualizar();
+}
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(recolectar())); aviso('Borrador guardado en este navegador.'); }
+  catch (e) { aviso('No se pudo guardar: el navegador bloqueó el almacenamiento.'); }
+}
+function cargar() {
+  try {
+    const s = localStorage.getItem(KEY);
+    s ? (aplicar(JSON.parse(s)), aviso('Borrador cargado.')) : aviso('No hay ningún borrador guardado.');
+  } catch (e) { aviso('No se pudo leer el borrador.'); }
+}
+function exportar() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(recolectar(), null, 2)], {type: 'application/json'}));
+  a.download = 'presupuesto-' + ($('fecha').value || 'borrador') + '.json'; a.click();
+}
+$('imp').addEventListener('change', e => {
+  const fr = new FileReader();
+  fr.onload = () => { try { aplicar(JSON.parse(fr.result)); aviso('Archivo importado.'); } catch (x) { aviso('El archivo JSON no es válido.'); } };
+  if (e.target.files[0]) fr.readAsText(e.target.files[0]);
+  e.target.value = '';
+});
+
+/* ===== Resumen para WhatsApp ===== */
+function whatsapp() {
+  const v = k => document.querySelector(`[data-k="${k}"]`).value, c = calcular();
+  const txt = [
+    '*Presupuesto de mano de obra eléctrica*',
+    `Obra: ${v('tipo')} - ${v('ubicacion') || 's/d'}`,
+    `Cliente: ${v('cliente') || 's/d'}`,
+    `Electricista: ${v('electricista') || 's/d'} (Mat. ERSeP ${v('matricula') || 's/d'}, ${v('categoria')})`,
+    `Modalidad: ${$('modalidad').selectedOptions[0].text}`, '',
+    ...SECTORES.filter(s => c.porSector[s] !== undefined).map(s => `- ${s}: ${money(c.porSector[s])}`),
+    c.adic ? `Adicionales a validar: ${money(c.adic)}` : '',
+    c.rec ? `Recargo altura/andamios: ${money(c.rec)}` : '',
+    `*TOTAL: ${money(c.total)}*`, '',
+    `Pagos: anticipo ${money(c.ant)} / avance ${money(c.av)} / cierre ${money(c.cierre)}`,
+    $('vence').textContent
+  ].filter(l => l !== '').join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => aviso('Resumen copiado. Pegalo en WhatsApp.'))
+    .catch(() => prompt('Copiá el resumen:', txt));
+}
+
+/* ===== Inicio ===== */
+function nuevo() {
+  if (!confirm('¿Empezar un presupuesto nuevo? Se borran los datos de la pantalla.')) return;
+  location.reload();
+}
+$('fecha').value = new Date().toISOString().slice(0, 10);
+$('clNorm').value = TEXTOS.norm; $('clExc').value = TEXTOS.exc; $('clMat').value = TEXTOS.mat;
+actualizar();
+
+/* ===== App instalable: registra el service worker (modo sin internet) ===== */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body>
+</html>
