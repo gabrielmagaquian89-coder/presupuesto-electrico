@@ -147,6 +147,9 @@ tr.adic{background:var(--warnbg)}
     <button onclick="agregar()">+ Agregar fila</button>
   </div>
   <p class="hint no-print">Los valores de las plantillas son de ejemplo: reemplazalos por tu lista de precios.</p>
+  <datalist id="sectores">
+    <option value="Tableros"><option value="Interior"><option value="Galpón/Comercio"><option value="Exterior/Cartelería">
+  </datalist>
   <div class="wrap">
     <table>
       <thead><tr><th>Sector</th><th>Rubro / ítem</th><th>Unidad</th><th>Cant.</th><th>Valor unit.</th><th class="num">Subtotal</th><th title="Adicional / requiere validación">Adic.</th><th class="col-act"></th></tr></thead>
@@ -231,7 +234,7 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').
 function dibujar() {
   $('filas').innerHTML = filas.map((r, n) => `
     <tr class="${r.a ? 'adic' : ''}" data-n="${n}">
-      <td><select data-f="s">${opts(SECTORES, r.s)}</select></td>
+      <td><input data-f="s" list="sectores" value="${esc(r.s)}" placeholder="Elegí o escribí"></td>
       <td><input data-f="i" value="${esc(r.i)}"></td>
       <td><select data-f="u">${opts(UNIDADES, r.u)}</select></td>
       <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:75px"></td>
@@ -242,7 +245,7 @@ function dibujar() {
     </tr>`).join('');
   totales();
 }
-function agregar() { filas.push({s: SECTORES[1], i: '', u: 'boca', q: 1, p: 0, a: false}); dibujar(); }
+function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false}); dibujar(); }
 function plantilla(k) {
   if (filas.length && !confirm('Esto reemplaza las filas actuales. ¿Continuar?')) return;
   filas = PLANTILLAS[k].map(([s, i, u, q, p]) => ({s, i, u, q, p, a: false}));
@@ -267,7 +270,8 @@ function calcular() {
   filas.forEach(r => {
     const s = num(r.q) * num(r.p);
     r.a ? adic += s : base += s;
-    porSector[r.s] = (porSector[r.s] || 0) + s;
+    const sec = String(r.s || '').trim() || 'Sin sector';
+    porSector[sec] = (porSector[sec] || 0) + s;
   });
   const items = base + adic, t = $('recTipo').value;
   const rec = t === 'pct' ? items * num($('recVal').value) / 100 : t === 'fijo' ? num($('recVal').value) : 0;
@@ -279,7 +283,7 @@ function totales() {
   const c = calcular();
   const lin = (a, b, cls = '') => `<div class="${cls}">${a}</div><div class="r ${cls}">${b}</div>`;
   $('tot').innerHTML =
-    SECTORES.filter(s => c.porSector[s] !== undefined).map(s => lin(s, money(c.porSector[s]))).join('') +
+    Object.keys(c.porSector).map(s => lin(esc(s), money(c.porSector[s]))).join('') +
     lin('Ítems base', money(c.base)) +
     lin('Adicionales (a validar)', money(c.adic)) +
     lin('Recargo altura / andamios', money(c.rec)) +
@@ -362,7 +366,7 @@ function whatsapp() {
     `Cliente: ${v('cliente') || 's/d'}`,
     `Electricista: ${v('electricista') || 's/d'} (Mat. ERSeP ${v('matricula') || 's/d'}, ${v('categoria')})`,
     `Modalidad: ${$('modalidad').selectedOptions[0].text}`, '',
-    ...SECTORES.filter(s => c.porSector[s] !== undefined).map(s => `- ${s}: ${money(c.porSector[s])}`),
+    ...Object.keys(c.porSector).map(s => `- ${s}: ${money(c.porSector[s])}`),
     c.adic ? `Adicionales a validar: ${money(c.adic)}` : '',
     c.rec ? `Recargo altura/andamios: ${money(c.rec)}` : '',
     `*TOTAL: ${money(c.total)}*`, '',
