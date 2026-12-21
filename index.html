@@ -3,23 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2f4a63">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Presupuesto de mano de obra eléctrica</title>
+<title>Presupuesto eléctrico · Base EPAC Córdoba</title>
 <style>
-/* ===== Estilos generales: tema claro, azul/gris industrial ===== */
 :root{--ink:#1d2733;--mute:#5b6b7b;--steel:#2f4a63;--blue:#1f5fa8;--bg:#eef1f4;--card:#fff;--line:#cdd5dd;--warn:#a85a00;--warnbg:#fff4e0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:74px}
 header{background:var(--steel);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header h1{margin:0;font-size:1.25rem;font-weight:650}
-header p{margin:2px 0 0;font-size:.85rem;opacity:.8}
-.logo{height:56px;width:auto;background:#fff;border-radius:6px;padding:4px}
-main{max-width:1000px;margin:0 auto;padding:12px}
+header h1{margin:0;font-size:1.22rem;font-weight:650}
+header p{margin:2px 0 0;font-size:.84rem;opacity:.85}
+.logo{height:54px;width:auto;background:#fff;border-radius:6px;padding:4px}
+main{max-width:1040px;margin:0 auto;padding:12px}
 .bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;border-radius:5px;cursor:pointer}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 11px;border-radius:5px;cursor:pointer}
 button:hover{border-color:var(--blue)}
 button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 button.del{color:#a32;padding:3px 8px}
@@ -31,43 +27,47 @@ button.del{color:#a32;padding:3px 8px}
 .panel.on{display:block}
 h2{font-size:1.05rem;margin:0 0 10px;color:var(--steel)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:3px}
-label.chk{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:.95rem}
+label{display:flex;flex-direction:column;font-size:.84rem;color:var(--mute);gap:3px}
+label.chk{flex-direction:row;align-items:center;gap:7px;color:var(--ink);font-size:.92rem}
 input,select,textarea{font:inherit;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;width:100%}
 input[type=checkbox]{width:auto}
-textarea{resize:vertical;min-height:80px}
-.alert{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 10px;margin:10px 0;font-size:.9rem;display:none}
+textarea{resize:vertical;min-height:76px}
+.alert{background:var(--warnbg);border-left:4px solid var(--warn);padding:8px 10px;margin:10px 0;font-size:.88rem;display:none}
 .alert.on{display:block}
-/* ===== Tabla de cómputo ===== */
+.badge-cot{display:inline-block;background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:4px;padding:1px 6px;font-size:.76rem;font-weight:600;margin-top:3px}
 .wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:760px}
-th{text-align:left;font-size:.8rem;color:var(--mute);border-bottom:2px solid var(--line);padding:4px}
-td{padding:3px;border-bottom:1px solid var(--line);vertical-align:middle}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th{text-align:left;font-size:.78rem;color:var(--mute);border-bottom:2px solid var(--line);padding:5px 4px}
+td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
 td input,td select{padding:4px 6px}
 .num{text-align:right}
 .sub{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:6px}
 tr.adic{background:var(--warnbg)}
-.ligado{background:#e8f0f9}
+tr.cotizar{background:#fff9ec}
+.ligado{background:#edf3fa}
 td input[data-f="s"],td input[data-f="i"]{margin-top:4px}
-.tot{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:460px;margin-left:auto;font-variant-numeric:tabular-nums}
+.tot{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:480px;margin-left:auto;font-variant-numeric:tabular-nums}
 .tot .r{text-align:right}
-.tot .big{font-size:1.2rem;font-weight:700;border-top:2px solid var(--steel);padding-top:4px;color:var(--steel)}
+.tot .big{font-size:1.2rem;font-weight:700;border-top:2px solid var(--steel);padding-top:5px;color:var(--steel)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}
 .row label{min-width:140px;flex:1}
 .hint{font-size:.82rem;color:var(--mute)}
 #msg{font-size:.85rem;color:var(--blue);min-height:1.2em}
-/* ===== Impresión / PDF: oculta botones y muestra todo ===== */
+.hist-list{display:grid;gap:6px;margin-top:8px}
+.hist-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:#fafbfd}
+.sticky-tot{position:fixed;left:0;right:0;bottom:0;background:var(--steel);color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:20;box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+.sticky-tot strong{font-size:1.08rem;font-variant-numeric:tabular-nums}
 @media print{
-  body{background:#fff;font-size:12px}
-  .no-print,.tabs,.col-act{display:none!important}
+  body{background:#fff;font-size:12px;padding-bottom:0}
+  .no-print,.tabs,.col-act,.sticky-tot{display:none!important}
   header{background:none;color:#000;padding:0 0 8px;border-bottom:2px solid #000}
   .panel{display:block!important;border:0;padding:6px 0;page-break-inside:avoid}
   input,select,textarea{border:0;padding:0;appearance:none;-webkit-appearance:none;background:none}
   table{min-width:0}tr{page-break-inside:avoid}
-  #pPrecios{display:none!important}
-  .logo{height:64px;padding:0}
+  #pPrecios,#pHist{display:none!important}
+  .logo{height:60px;padding:0}
   ::placeholder{color:transparent}
-  .vacio,select.ph,select.otro-sel{display:none!important}
+  .vacio,select.ph,select.otro-sel,label.vacio{display:none!important}
 }
 </style>
 </head>
@@ -75,55 +75,56 @@ td input[data-f="s"],td input[data-f="i"]{margin-top:4px}
 <header>
   <img class="logo" alt="GM Electricista" src="data:image/png;base64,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">
   <div>
-  <h1>Presupuesto de mano de obra eléctrica</h1>
-  <p>Instalaciones domiciliarias y comerciales · Córdoba, Argentina</p>
+    <h1>Presupuesto eléctrico · Base EPAC Córdoba</h1>
+    <p>Tarifario referencia 11/2026 (importes netos sin IVA) · Córdoba, Argentina</p>
   </div>
 </header>
 
 <main>
-<!-- ===== Barra de acciones ===== -->
 <div class="bar no-print">
-  <button class="pri" onclick="guardar()">Guardar borrador</button>
+  <button class="pri" onclick="guardarHistorial()">Guardar en historial</button>
+  <button onclick="guardar()">Guardar borrador</button>
   <button onclick="cargar()">Cargar borrador</button>
   <button onclick="exportar()">Exportar JSON</button>
   <button onclick="document.getElementById('imp').click()">Importar JSON</button>
   <input type="file" id="imp" accept=".json" hidden>
   <button onclick="window.print()">Imprimir / PDF</button>
-  <button onclick="whatsapp()">Copiar para WhatsApp</button>
+  <button onclick="whatsapp()">Copiar WhatsApp</button>
   <button onclick="nuevo()">Nuevo</button>
 </div>
 <div id="msg" class="no-print" role="status"></div>
 
 <div class="tabs no-print" id="tabs">
-  <button data-t="p1" class="on">Datos</button>
-  <button data-t="p2">Relevamiento</button>
-  <button data-t="pPrecios">Precios</button>
-  <button data-t="p3">Cómputo</button>
-  <button data-t="p4">Cláusulas</button>
+  <button type="button" data-t="p1" class="on">Datos</button>
+  <button type="button" data-t="p2">Relevamiento</button>
+  <button type="button" data-t="pPrecios">Precios EPAC</button>
+  <button type="button" data-t="p3">Cómputo</button>
+  <button type="button" data-t="p4">Cláusulas</button>
+  <button type="button" data-t="pHist">Historial</button>
 </div>
 
-<!-- ===== 1. Datos del encabezado ===== -->
 <section class="panel on" id="p1">
   <h2>Datos del presupuesto</h2>
   <div class="grid">
+    <label>N.º presupuesto<input data-k="nro" id="nro" placeholder="001-2026"></label>
     <label>Electricista<input data-k="electricista" placeholder="Nombre y apellido"></label>
     <label>Matrícula ERSeP (opcional)<input data-k="matricula" placeholder="Dejar vacío si está en trámite"></label>
     <label>Categoría
       <select data-k="categoria" id="categoria">
-        <option>Sin habilitación ERSeP (en trámite)</option>
+        <option value="">Sin seleccionar</option>
         <option>Categoría III (hasta 10 kW)</option>
         <option>Categoría II</option>
         <option>Categoría I</option>
       </select></label>
     <label class="chk"><input type="checkbox" data-k="firmaSup">Requiere firma de Categoría I/II</label>
-    <label>Cliente / Estudio de arquitectura<input data-k="cliente"></label>
+    <label>Cliente / Estudio<input data-k="cliente"></label>
     <label>Ubicación de obra<input data-k="ubicacion" placeholder="Dirección, barrio, Córdoba"></label>
     <label>Tipo de obra
       <select data-k="tipo"><option>Vivienda</option><option>Local comercial</option><option>Galpón</option></select></label>
     <label>Fecha<input type="date" data-k="fecha" id="fecha"></label>
     <label>Validez (días)<input type="number" min="1" data-k="validez" id="validez" value="15"></label>
     <label>Formato de moneda
-      <select data-k="formato" id="formato"><option value="2">ARS con centavos</option><option value="0">ARS sin centavos</option></select></label>
+      <select data-k="formato" id="formato"><option value="0">ARS sin centavos</option><option value="2">ARS con centavos</option></select></label>
     <label>Modalidad
       <select data-k="modalidad" id="modalidad">
         <option value="mo">Solo mano de obra</option>
@@ -132,7 +133,6 @@ td input[data-f="s"],td input[data-f="i"]{margin-top:4px}
   <p class="hint" id="vence"></p>
 </section>
 
-<!-- ===== 2. Checklist de relevamiento ===== -->
 <section class="panel" id="p2">
   <h2>Relevamiento rápido</h2>
   <div class="grid">
@@ -144,438 +144,586 @@ td input[data-f="s"],td input[data-f="i"]{margin-top:4px}
     <label>Cantidad de circuitos<input type="number" min="0" data-k="ncir"></label>
     <label>Altura de trabajo<select data-k="altura"><option>Hasta 3 m</option><option>Entre 3 y 5 m</option><option>Más de 5 m</option></select></label>
     <label class="chk"><input type="checkbox" data-k="andamios">Requiere andamios / elevador</label>
-    <label class="chk"><input type="checkbox" data-k="ciea">Requiere CIEA / adecuación de instalación existente</label>
+    <label class="chk"><input type="checkbox" data-k="ciea">Requiere CIEA / adecuación</label>
   </div>
   <label style="margin-top:10px">Observaciones<textarea data-k="obs"></textarea></label>
   <div class="alert" id="alertCat"></div>
 </section>
 
-<!-- ===== Lista de precios base ===== -->
 <section class="panel" id="pPrecios">
-  <h2>Lista de precios base</h2>
-  <p class="hint">Cargá acá tus precios. Cuando cambies uno, todas las filas del Cómputo que usen ese ítem se actualizan solas. Los valores iniciales son de ejemplo. La lista se guarda sola en este dispositivo.</p>
+  <h2>Lista de precios base (EPAC 11/2026)</h2>
+  <p class="hint">Valores netos de referencia sin IVA. Podés filtrar por código, palabra o sección, editar precios o aplicar un ajuste propio (%).</p>
+  <div class="row">
+    <label>Buscar<input type="search" id="filtroTexto" placeholder="Ej: 21-01, pilar, fuga, tablero..."></label>
+    <label>Sección<select id="filtroSeccion"><option value="">Todas las secciones</option></select></label>
+  </div>
   <div class="bar">
-    <button class="pri" onclick="agregarPrecio()">+ Agregar ítem a la lista</button>
-    <button onclick="restaurarPrecios()">Restaurar lista de ejemplo</button>
+    <button type="button" class="pri" onclick="agregarPrecio()">+ Agregar ítem</button>
+    <button type="button" onclick="restaurarEPAC()">Restaurar base EPAC 11/2026</button>
+    <button type="button" onclick="document.getElementById('impEPAC').click()">Importar JSON EPAC</button>
+    <input type="file" id="impEPAC" accept=".json" hidden>
   </div>
   <div class="row">
-    <label>Ajuste general (%)<input type="number" step="any" id="ajuste" placeholder="ej: 10 o -5"></label>
-    <button onclick="ajustar()">Aplicar a toda la lista</button>
+    <label>Ajuste propio (%)<input type="number" step="any" id="ajuste" placeholder="ej: 10 o -15"></label>
+    <button type="button" onclick="ajustar()">Aplicar a toda la lista</button>
   </div>
   <div class="wrap">
     <table>
-      <thead><tr><th>Rubro / ítem</th><th>Unidad</th><th>Precio base (ARS)</th><th></th></tr></thead>
+      <thead><tr><th>Cód.</th><th>Sección</th><th>Rubro / ítem</th><th>Unidad</th><th>Precio neto</th><th>Nota</th><th></th></tr></thead>
       <tbody id="listaPrecios"></tbody>
     </table>
   </div>
-  <datalist id="rubros"></datalist>
 </section>
 
-<!-- ===== 3. Cómputo y mano de obra ===== -->
 <section class="panel" id="p3">
   <h2>Cómputo y mano de obra</h2>
   <div class="bar no-print">
-    <button onclick="plantilla('dom')">Plantilla domiciliaria</button>
-    <button onclick="plantilla('com')">Plantilla comercial / galpón</button>
-    <button onclick="agregar()">+ Agregar fila</button>
+    <button type="button" onclick="plantilla('comp_dom')">Plantilla compuestos (vivienda)</button>
+    <button type="button" onclick="plantilla('com')">Plantilla comercial / galpón</button>
+    <button type="button" onclick="agregar()">+ Agregar fila</button>
   </div>
-  <p class="hint no-print">Elegí un rubro de tu lista de precios (pestaña Precios) y el valor se completa solo. Con "Otro (escribir)" ponés el nombre y el precio a mano.</p>
-  <datalist id="sectores">
-    <option value="Tableros"><option value="Interior"><option value="Galpón/Comercio"><option value="Exterior/Cartelería">
-  </datalist>
+  <div class="alert" id="alertComp"></div>
+  <div class="alert" id="alertCot"></div>
   <div class="wrap">
     <table>
-      <thead><tr><th>Sector</th><th>Rubro / ítem</th><th>Unidad</th><th>Cant.</th><th>Valor unit.</th><th class="num">Subtotal</th><th title="Adicional / requiere validación">Adic.</th><th class="col-act"></th></tr></thead>
+      <thead><tr><th>Sector</th><th>Ítem EPAC / rubro</th><th>Unidad</th><th>Cant.</th><th>Unit.</th><th class="num">Subtotal</th><th title="Adicional">Adic.</th><th class="col-act"></th></tr></thead>
       <tbody id="filas"></tbody>
     </table>
   </div>
 
   <div class="row">
-    <label>Recargo por altura / andamios
-      <select data-k="recTipo" id="recTipo"><option value="none">Sin recargo</option><option value="pct">Porcentaje (%)</option><option value="fijo">Monto fijo (ARS)</option></select></label>
-    <label>Valor del recargo<input type="number" min="0" step="any" data-k="recVal" id="recVal" value="0"></label>
-    <label>Anticipo (%)<input type="number" min="0" max="100" data-k="hAnt" id="hAnt" value="40"></label>
-    <label>Avance intermedio (%)<input type="number" min="0" max="100" data-k="hAv" id="hAv" value="30"></label>
+    <label class="chk"><input type="checkbox" data-k="recSuelo" id="recSuelo">Suelos duros PAT (+30%)</label>
+    <label class="chk"><input type="checkbox" data-k="recCuplas" id="recCuplas">Cuplas roscadas exterior (+25%)</label>
+    <label>Monto materiales (para 7% gestión)<input type="number" min="0" step="any" data-k="matMonto" id="matMonto" value="0"></label>
+    <label class="chk"><input type="checkbox" data-k="aplicaGest" id="aplicaGest">Aplicar 7% gestión materiales</label>
   </div>
 
   <div class="row">
+    <label>Anticipo (%)<input type="number" min="0" max="100" data-k="hAnt" id="hAnt" value="40"></label>
+    <label>Avance (%)<input type="number" min="0" max="100" data-k="hAv" id="hAv" value="30"></label>
     <label>Descuento (%)<input type="number" min="0" max="100" step="any" data-k="desc" id="desc" value="0"></label>
     <label>IVA
       <select data-k="ivaModo" id="ivaModo">
-        <option value="no">Sin IVA (no se discrimina)</option>
-        <option value="mas">Más IVA (se suma al total)</option>
-        <option value="inc">IVA incluido en los precios</option></select></label>
+        <option value="mas">Más IVA (21%)</option>
+        <option value="no">Sin IVA (neto)</option>
+        <option value="inc">IVA incluido</option></select></label>
     <label>Alícuota IVA (%)<input type="number" min="0" step="any" data-k="ivaAl" id="ivaAl" value="21"></label>
   </div>
 
   <div class="tot" id="tot"></div>
 </section>
 
-<!-- ===== 4. Exclusiones y cláusula normativa ===== -->
 <section class="panel" id="p4">
   <h2>Exclusiones y cláusula normativa</h2>
-  <label>Cláusula normativa
-    <textarea data-k="clNorm" id="clNorm"></textarea></label>
-  <label style="margin-top:10px">Exclusiones
-    <textarea data-k="clExc" id="clExc"></textarea></label>
-  <label style="margin-top:10px">Materiales (se muestra cuando la modalidad es «Solo mano de obra»)
-    <textarea data-k="clMat" id="clMat"></textarea></label>
+  <label>Cláusula normativa<textarea data-k="clNorm" id="clNorm"></textarea></label>
+  <label style="margin-top:10px">Exclusiones<textarea data-k="clExc" id="clExc"></textarea></label>
+  <label style="margin-top:10px">Materiales (modalidad «Solo mano de obra»)<textarea data-k="clMat" id="clMat"></textarea></label>
+</section>
+
+<section class="panel" id="pHist">
+  <h2>Historial de presupuestos</h2>
+  <p class="hint">Se guarda en este navegador para abrir, duplicar o borrar presupuestos sin pisar borradores.</p>
+  <div id="histList" class="hist-list"></div>
 </section>
 </main>
 
+<div class="sticky-tot no-print">
+  <span id="stickyInfo">0 ítems · Neto EPAC</span>
+  <strong id="stickyTotal">$ 0</strong>
+</div>
+
 <script>
-/* ===== Constantes y estado ===== */
-const KEY = 'presupuestoElectrico';
-const SECTORES = ['Tableros', 'Interior', 'Galpón/Comercio', 'Exterior/Cartelería'];
-const UNIDADES = ['boca', 'ml', 'tablero', 'unidad', 'global'];
-let filas = []; // cada fila: {s, i, u, q, p, a, ref}  (ref = id del ítem de la lista de precios)
-let precios = []; // lista base: {id, n, u, p}
+const KEY = 'presupuestoEPAC_v1';
+const HIST_KEY = 'historialEPAC_v1';
+const SECTORES = ['Compuestos', 'Acometida y Tableros', 'Documentación', 'Artefactos', 'Protecciones', 'Varios'];
+const UNIDADES = ['boca', 'ml', 'tablero', 'unidad', 'global', 'km'];
+const EPAC_BASE = {"fuente": "EPAC Córdoba", "vigencia": "2026-11-01", "criterio_precio": "Importe neto (sin IVA)", "reglas_especiales": {"gestion_materiales_pct": 7, "suelos_duros_pat_pct": 30, "cuplas_roscadas_exterior_pct": 25}, "items": [{"codigo": "00-01", "seccion": "Documentación", "item": "Visita de inspección", "unidad": "unidad", "precio": 36973, "cotizar": false, "nota": "Se reintegra al entregar la certificación."}, {"codigo": "00-02", "seccion": "Documentación", "item": "Certificado pilar de obra (transitoria/circunstancial) - Monofásico", "unidad": "unidad", "precio": 114399, "cotizar": false, "nota": "No incluye construcción de pilar. Documentación ERSeP."}, {"codigo": "00-03", "seccion": "Documentación", "item": "Certificado pilar de obra (transitoria/circunstancial) - Trifásico", "unidad": "unidad", "precio": 130745, "cotizar": false, "nota": "No incluye construcción de pilar. Documentación ERSeP."}, {"codigo": "00-04", "seccion": "Documentación", "item": "Certificación de vivienda o local comercial (hasta 20 bocas)", "unidad": "global", "precio": 235323, "cotizar": false, "nota": "No incluye adecuación de la instalación."}, {"codigo": "00-05", "seccion": "Documentación", "item": "Costo adicional por boca (certificación > 20 bocas)", "unidad": "boca", "precio": 4182, "cotizar": false, "nota": ""}, {"codigo": "00-06", "seccion": "Documentación", "item": "Medición puesta a tierra (Córdoba capital - socios al día)", "unidad": "unidad", "precio": 31000, "cotizar": false, "nota": "Lunes a viernes dentro del ejido urbano."}, {"codigo": "00-07", "seccion": "Documentación", "item": "Medición puesta a tierra (Córdoba capital - no socios)", "unidad": "unidad", "precio": 84000, "cotizar": false, "nota": "Lunes a viernes dentro del ejido urbano."}, {"codigo": "00-08", "seccion": "Documentación", "item": "Medición PAT adicional por km fuera del ejido urbano", "unidad": "km", "precio": 1900, "cotizar": false, "nota": "Más peaje; ida y vuelta."}, {"codigo": "01-01", "seccion": "Acometida y Tableros", "item": "Acometida monofásica aérea (doble aislación)", "unidad": "unidad", "precio": 160808, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-02", "seccion": "Acometida y Tableros", "item": "Acometida trifásica aérea hasta 10 kW (doble aislación)", "unidad": "unidad", "precio": 243822, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-03", "seccion": "Acometida y Tableros", "item": "Acometida subterránea hasta 10 kW (doble aislación)", "unidad": "unidad", "precio": 219447, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-04", "seccion": "Acometida y Tableros", "item": "Acometida trifásica 11 a 35 kW", "unidad": "unidad", "precio": 316715, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-05", "seccion": "Acometida y Tableros", "item": "Acometida trifásica 36 a 50 kW", "unidad": "unidad", "precio": 412243, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-06", "seccion": "Acometida y Tableros", "item": "Acometida trifásica más de 50 kW", "unidad": "unidad", "precio": 617971, "cotizar": false, "nota": "Sin materiales ni albañilería."}, {"codigo": "01-07", "seccion": "Acometida y Tableros", "item": "Fijación tablero de superficie (hasta 54 bocas)", "unidad": "tablero", "precio": 29512, "cotizar": false, "nota": ""}, {"codigo": "01-08", "seccion": "Acometida y Tableros", "item": "Empotrado de gabinete en mampostería (1 a 24 bocas)", "unidad": "tablero", "precio": 72959, "cotizar": false, "nota": "Incluye picado y fijación."}, {"codigo": "01-09", "seccion": "Acometida y Tableros", "item": "Empotrado de gabinete en mampostería (25 a 54 bocas)", "unidad": "tablero", "precio": 105750, "cotizar": false, "nota": "Incluye picado y fijación."}, {"codigo": "01-10", "seccion": "Acometida y Tableros", "item": "Armado de tablero de obra", "unidad": "tablero", "precio": 121275, "cotizar": false, "nota": "Superficie + 1 ID + 2 ITM."}, {"codigo": "01-11", "seccion": "Acometida y Tableros", "item": "Zanjeo 25x80 cm + cable subterráneo <=4x10mm (<10 m)", "unidad": "ml", "precio": 30131, "cotizar": false, "nota": "Incluye cama de arena, protección mecánica y tapado."}, {"codigo": "01-12", "seccion": "Acometida y Tableros", "item": "Zanjeo 25x80 cm + cable subterráneo <=4x10mm (>10 m)", "unidad": "ml", "precio": 21142, "cotizar": false, "nota": "Incluye cama de arena, protección mecánica y tapado."}, {"codigo": "01-13", "seccion": "Acometida y Tableros", "item": "Puesta a tierra: jabalina + caja de inspección", "unidad": "unidad", "precio": 104763, "cotizar": false, "nota": "Suelos duros: recargo orientativo +30%."}, {"codigo": "02-01", "seccion": "Canalización embutida", "item": "PVC rígido y caja de boca (hasta 50 bocas)", "unidad": "boca", "precio": 42795, "cotizar": false, "nota": "Solo MO."}, {"codigo": "02-04", "seccion": "Canalización embutida", "item": "PVC rígido y caja de boca (51 a 100 bocas)", "unidad": "boca", "precio": 38044, "cotizar": false, "nota": "Solo MO."}, {"codigo": "02-08", "seccion": "Canalización embutida", "item": "PVC flexible y caja de boca (hasta 50 bocas)", "unidad": "boca", "precio": 31804, "cotizar": false, "nota": "Solo MO."}, {"codigo": "02-11", "seccion": "Canalización embutida", "item": "PVC flexible y caja de boca (51 a 100 bocas)", "unidad": "boca", "precio": 26015, "cotizar": false, "nota": "Solo MO."}, {"codigo": "02-15", "seccion": "Canalización embutida", "item": "Cañería metálica y caja de boca (hasta 50 bocas)", "unidad": "boca", "precio": 47580, "cotizar": false, "nota": "Solo MO."}, {"codigo": "02-18", "seccion": "Canalización embutida", "item": "Cañería metálica y caja de boca (51 a 100 bocas)", "unidad": "boca", "precio": 45104, "cotizar": false, "nota": "Solo MO."}, {"codigo": "03-01", "seccion": "Durlock", "item": "Canalización embutida PVC rígido en Durlock (hasta 50 cajas)", "unidad": "boca", "precio": 39650, "cotizar": false, "nota": ""}, {"codigo": "03-02", "seccion": "Durlock", "item": "Canalización embutida metálica en Durlock (hasta 50 bocas)", "unidad": "boca", "precio": 39650, "cotizar": false, "nota": ""}, {"codigo": "04-01", "seccion": "Canalización exterior", "item": "PVC exterior por boca (hasta 50 bocas)", "unidad": "boca", "precio": 37759, "cotizar": false, "nota": "Cuplas/conectores roscados: +25%."}, {"codigo": "04-02", "seccion": "Canalización exterior", "item": "PVC exterior por boca (51 a 100 bocas)", "unidad": "boca", "precio": 34748, "cotizar": false, "nota": "Cuplas/conectores roscados: +25%."}, {"codigo": "04-03", "seccion": "Canalización exterior", "item": "Metálica exterior por boca (hasta 50 bocas)", "unidad": "boca", "precio": 41524, "cotizar": false, "nota": "Cuplas/conectores roscados: +25%."}, {"codigo": "04-04", "seccion": "Canalización exterior", "item": "Metálica exterior por boca (51 a 100 bocas)", "unidad": "boca", "precio": 38228, "cotizar": false, "nota": "Cuplas/conectores roscados: +25%."}, {"codigo": "04-05", "seccion": "Canalización exterior", "item": "Metro adicional canalización exterior", "unidad": "ml", "precio": 7562, "cotizar": false, "nota": ""}, {"codigo": "05-01", "seccion": "Cable canal", "item": "Canalización cable canal (1 a 50 bocas)", "unidad": "boca", "precio": 33510, "cotizar": false, "nota": ""}, {"codigo": "05-02", "seccion": "Cable canal", "item": "Canalización cable canal (51 a 100 bocas)", "unidad": "boca", "precio": 31703, "cotizar": false, "nota": ""}, {"codigo": "05-03", "seccion": "Cable canal", "item": "Metro adicional cable canal", "unidad": "ml", "precio": 6307, "cotizar": false, "nota": ""}, {"codigo": "07-01", "seccion": "Bandejas", "item": "Bandeja porta cables hasta 300 mm (h < 4 m, tramo 3 m)", "unidad": "unidad", "precio": 40754, "cotizar": false, "nota": "No incluye andamios."}, {"codigo": "07-02", "seccion": "Bandejas", "item": "Bandeja porta cables 450-600 mm (h < 4 m, tramo 3 m)", "unidad": "unidad", "precio": 52097, "cotizar": false, "nota": "No incluye andamios."}, {"codigo": "08-01", "seccion": "Cableado", "item": "Cableado de boca en cañería (hasta 50 bocas)", "unidad": "boca", "precio": 18119, "cotizar": false, "nota": ""}, {"codigo": "08-02", "seccion": "Cableado", "item": "Cableado de boca en cañería (51 a 100 bocas)", "unidad": "boca", "precio": 15860, "cotizar": false, "nota": ""}, {"codigo": "08-03", "seccion": "Cableado", "item": "Recableado por boca (incluye retiro y recolocación)", "unidad": "boca", "precio": 61901, "cotizar": false, "nota": ""}, {"codigo": "10-01", "seccion": "Interruptores y tomas", "item": "Interruptor 1 efecto / pulsador (1 a 10 bocas)", "unidad": "boca", "precio": 12849, "cotizar": false, "nota": ""}, {"codigo": "10-02", "seccion": "Interruptores y tomas", "item": "Interruptor 1 efecto / pulsador (> 11 bocas)", "unidad": "boca", "precio": 11343, "cotizar": false, "nota": ""}, {"codigo": "10-04", "seccion": "Interruptores y tomas", "item": "Tomacorriente simple (1 a 10 bocas)", "unidad": "boca", "precio": 12849, "cotizar": false, "nota": ""}, {"codigo": "10-05", "seccion": "Interruptores y tomas", "item": "Tomacorriente simple (> 11 bocas)", "unidad": "boca", "precio": 11343, "cotizar": false, "nota": ""}, {"codigo": "10-06", "seccion": "Interruptores y tomas", "item": "Tomacorriente doble (1 a 10 bocas)", "unidad": "boca", "precio": 19290, "cotizar": false, "nota": ""}, {"codigo": "10-07", "seccion": "Interruptores y tomas", "item": "Tomacorriente doble (> 11 bocas)", "unidad": "boca", "precio": 16830, "cotizar": false, "nota": ""}, {"codigo": "11-01", "seccion": "Artefactos", "item": "Aplique / extractor de baño / campanilla", "unidad": "unidad", "precio": 30582, "cotizar": false, "nota": ""}, {"codigo": "11-07", "seccion": "Artefactos", "item": "Ventilador de techo (incluye conductor regulador)", "unidad": "unidad", "precio": 79283, "cotizar": false, "nota": ""}, {"codigo": "11-09", "seccion": "Artefactos", "item": "Plafones embutidos en cielorraso Durlock", "unidad": "unidad", "precio": 50943, "cotizar": false, "nota": ""}, {"codigo": "11-15", "seccion": "Artefactos", "item": "Luz de emergencia", "unidad": "unidad", "precio": 30582, "cotizar": false, "nota": ""}, {"codigo": "11-17", "seccion": "Artefactos", "item": "Luminarias a > 6 m de altura", "unidad": "unidad", "precio": 107590, "cotizar": false, "nota": "No incluye elevación."}, {"codigo": "12-00", "seccion": "Protecciones", "item": "ID bipolar en tablero nuevo", "unidad": "unidad", "precio": 30582, "cotizar": false, "nota": ""}, {"codigo": "12-01", "seccion": "Protecciones", "item": "ITM bipolar en tablero nuevo", "unidad": "unidad", "precio": 30582, "cotizar": false, "nota": ""}, {"codigo": "12-04", "seccion": "Protecciones", "item": "ID bipolar en tablero existente", "unidad": "unidad", "precio": 96264, "cotizar": false, "nota": ""}, {"codigo": "12-05", "seccion": "Protecciones", "item": "ID tetrapolar en tablero existente", "unidad": "unidad", "precio": 134659, "cotizar": false, "nota": ""}, {"codigo": "12-08", "seccion": "Protecciones", "item": "Protector sub/sobretensión monofásico", "unidad": "unidad", "precio": 96264, "cotizar": false, "nota": ""}, {"codigo": "12-09", "seccion": "Protecciones", "item": "Protector sub/sobretensión trifásico", "unidad": "unidad", "precio": 107590, "cotizar": false, "nota": ""}, {"codigo": "13-12", "seccion": "Tableros medidores", "item": "Tablero de medidores hasta 5 medidores", "unidad": "tablero", "precio": 0, "cotizar": true, "nota": "Sin tarifa en PDF; cotizar aparte."}, {"codigo": "13-13", "seccion": "Tableros medidores", "item": "Tablero de medidores hasta 10 medidores", "unidad": "tablero", "precio": 0, "cotizar": true, "nota": "Sin tarifa en PDF; cotizar aparte."}, {"codigo": "13-14", "seccion": "Tableros medidores", "item": "Tablero de medidores hasta 16 medidores", "unidad": "tablero", "precio": 0, "cotizar": true, "nota": "Sin tarifa en PDF; cotizar aparte."}, {"codigo": "14-01", "seccion": "Emergencias", "item": "Emergencia L-V hasta 5 km (máx 4 h)", "unidad": "global", "precio": 84018, "cotizar": false, "nota": ""}, {"codigo": "14-04", "seccion": "Emergencias", "item": "Emergencia L-V hora adicional", "unidad": "unidad", "precio": 29997, "cotizar": false, "nota": ""}, {"codigo": "14-05", "seccion": "Emergencias", "item": "Emergencia finde/feriado hasta 5 km (máx 4 h)", "unidad": "global", "precio": 109196, "cotizar": false, "nota": ""}, {"codigo": "14-08", "seccion": "Emergencias", "item": "Emergencia finde/feriado hora adicional", "unidad": "unidad", "precio": 38981, "cotizar": false, "nota": ""}, {"codigo": "15-05", "seccion": "Mantenimiento", "item": "Verificación condiciones seguridad (básico)", "unidad": "global", "precio": 129626, "cotizar": false, "nota": ""}, {"codigo": "15-06", "seccion": "Mantenimiento", "item": "Medición y verificación resistencia PAT (x jabalina)", "unidad": "unidad", "precio": 98324, "cotizar": false, "nota": ""}, {"codigo": "15-07", "seccion": "Mantenimiento", "item": "Verificación resistencia de aislación", "unidad": "global", "precio": 112368, "cotizar": false, "nota": ""}, {"codigo": "16-08", "seccion": "Varios", "item": "Empalme de cables subterráneos", "unidad": "unidad", "precio": 68631, "cotizar": false, "nota": ""}, {"codigo": "16-11", "seccion": "Varios", "item": "Revisión fugas monofásica (mín 1 h)", "unidad": "unidad", "precio": 63987, "cotizar": false, "nota": ""}, {"codigo": "16-12", "seccion": "Varios", "item": "Revisión fugas trifásica (mín 1 h)", "unidad": "unidad", "precio": 111184, "cotizar": false, "nota": ""}, {"codigo": "16-13", "seccion": "Varios", "item": "Incremento por hora revisión fugas", "unidad": "unidad", "precio": 22683, "cotizar": false, "nota": ""}, {"codigo": "16-14", "seccion": "Varios", "item": "Conexión de motores monofásicos", "unidad": "unidad", "precio": 36660, "cotizar": false, "nota": ""}, {"codigo": "16-20", "seccion": "Varios", "item": "Instalación aire Split hasta 3500 fg (sin eléctrica)", "unidad": "unidad", "precio": 242062, "cotizar": false, "nota": ""}, {"codigo": "16-21", "seccion": "Varios", "item": "Instalación aire Split hasta 5000 fg (sin eléctrica)", "unidad": "unidad", "precio": 311222, "cotizar": false, "nota": ""}, {"codigo": "21-01", "seccion": "Compuestos embutidos", "item": "Boca toma simple cañería metálica (<= 50 bocas)", "unidad": "boca", "precio": 78547, "cotizar": false, "nota": "Compuesto; no sumar canalización/cableado aparte."}, {"codigo": "21-03", "seccion": "Compuestos embutidos", "item": "Boca iluminación int. simple metálica (<= 50 bocas)", "unidad": "boca", "precio": 78547, "cotizar": false, "nota": "Compuesto; no sumar canalización/cableado aparte."}, {"codigo": "21-09", "seccion": "Compuestos embutidos", "item": "Boca toma simple PVC flexible (<= 50 bocas)", "unidad": "boca", "precio": 61265, "cotizar": false, "nota": "Compuesto; no sumar canalización/cableado aparte."}, {"codigo": "21-11", "seccion": "Compuestos embutidos", "item": "Boca iluminación int. simple PVC flexible (<= 50 bocas)", "unidad": "boca", "precio": 62771, "cotizar": false, "nota": "Compuesto; no sumar canalización/cableado aparte."}, {"codigo": "22-01", "seccion": "Compuestos exterior", "item": "Boca toma simple exterior metálica (<= 50 bocas)", "unidad": "boca", "precio": 72491, "cotizar": false, "nota": "Compuesto; hasta 5 m entre bocas."}, {"codigo": "22-09", "seccion": "Compuestos exterior", "item": "Boca toma simple exterior PVC rígido (<= 50 bocas)", "unidad": "boca", "precio": 68727, "cotizar": false, "nota": "Compuesto; hasta 5 m entre bocas."}, {"codigo": "23-01", "seccion": "Compuestos cable canal", "item": "Boca toma simple cable canal (<= 50 bocas)", "unidad": "boca", "precio": 64477, "cotizar": false, "nota": "Compuesto; hasta 4 m."}, {"codigo": "23-02", "seccion": "Compuestos cable canal", "item": "Boca iluminación int. simple cable canal (<= 50 bocas)", "unidad": "boca", "precio": 62972, "cotizar": false, "nota": "Compuesto; hasta 4 m."}, {"codigo": "24-01", "seccion": "Compuestos acometidas", "item": "Pilar obra monofásico aéreo + PAT + tablero obra", "unidad": "global", "precio": 501246, "cotizar": false, "nota": "No incluye construcción de pilar."}, {"codigo": "24-03", "seccion": "Compuestos acometidas", "item": "Pilar obra trifásico aéreo + PAT + tablero obra", "unidad": "global", "precio": 517591, "cotizar": false, "nota": "No incluye construcción de pilar."}, {"codigo": "25-01", "seccion": "Personal", "item": "Oficial electricista especializado (por hora)", "unidad": "unidad", "precio": 7785, "cotizar": false, "nota": ""}, {"codigo": "25-02", "seccion": "Personal", "item": "Oficial electricista (por hora)", "unidad": "unidad", "precio": 6312, "cotizar": false, "nota": ""}, {"codigo": "25-03", "seccion": "Personal", "item": "Medio oficial electricista (por hora)", "unidad": "unidad", "precio": 5575, "cotizar": false, "nota": ""}, {"codigo": "25-04", "seccion": "Personal", "item": "Ayudante electricista (por hora)", "unidad": "unidad", "precio": 5093, "cotizar": false, "nota": ""}]};
 
 const TEXTOS = {
-  norm: 'Las tareas se ejecutan conforme a la Ley Provincial N.º 10.281 y la normativa del ERSeP aplicable. Los cálculos, la categoría de matrícula requerida y las incumbencias deben ser validados técnicamente antes de ejecutar la obra; este presupuesto no reemplaza el proyecto ni la documentación técnica exigible.',
-  exc: 'Quedan excluidos: trabajos de albañilería (canaletas, amure, revoques, pintura), alquiler o provisión de elevadores y andamios (salvo que se detalle), cambios de arquitectura o de proyecto posteriores a este presupuesto, trámites y tasas ante la distribuidora o el ERSeP, y reparación de instalaciones existentes no relevadas.',
-  mat: 'El presente presupuesto contempla solo mano de obra. Los materiales deben ser normalizados (con sello de seguridad eléctrica vigente) y provistos por el comitente en obra, en tiempo y forma.'
+  norm: 'Tareas ejecutadas según normativa aplicable y criterios de referencia EPAC Córdoba (11/2026). Este presupuesto no reemplaza el proyecto ni la documentación técnica exigible.',
+  exc: 'Excluye albañilería (canaletas, amure, revoques, pintura), alquiler de andamios/elevadores salvo detalle, cambios de proyecto posteriores, tasas/trámites ante distribuidora o ERSeP y adecuaciones no relevadas.',
+  mat: 'Solo mano de obra. Materiales normalizados provistos por el comitente en obra.'
 };
 
-// Lista de precios base de ejemplo: [nombre, unidad, precio]. Se edita desde la pestaña "Precios".
-const PRECIOS_BASE = [
-  ['Tablero seccional completo con protecciones', 'tablero', 180000],
-  ['Puesta a tierra: jabalina y conexionado', 'global', 120000],
-  ['Boca de iluminación', 'boca', 14000],
-  ['Boca de tomacorriente', 'boca', 14000],
-  ['Boca de punto y combinación', 'boca', 12000],
-  ['Cañería y cableado de alimentación', 'ml', 3500],
-  ['Luminaria exterior', 'unidad', 15000],
-  ['Conexión de acometida a pilar', 'global', 150000],
-  ['Tablero general', 'tablero', 350000],
-  ['Tablero seccional', 'tablero', 220000],
-  ['Puesta a tierra y mediciones', 'global', 180000],
-  ['Luminaria tipo campana', 'unidad', 28000],
-  ['Bandeja portacables', 'ml', 9000],
-  ['Toma industrial', 'unidad', 32000],
-  ['Alimentación de cartel luminoso', 'global', 90000]
-];
-// Plantillas: [sector, ítem de la lista de precios, cantidad]
 const PLANTILLAS = {
-  dom: [
-    ['Tableros', 'Tablero seccional completo con protecciones', 1],
-    ['Tableros', 'Puesta a tierra: jabalina y conexionado', 1],
-    ['Interior', 'Boca de iluminación', 14],
-    ['Interior', 'Boca de tomacorriente', 20],
-    ['Interior', 'Boca de punto y combinación', 6],
-    ['Interior', 'Cañería y cableado de alimentación', 60],
-    ['Exterior/Cartelería', 'Luminaria exterior', 4],
-    ['Exterior/Cartelería', 'Conexión de acometida a pilar', 1]
+  comp_dom: [
+    ['Acometida y Tableros', '24-01', 1],
+    ['Compuestos', '21-09', 18],
+    ['Compuestos', '21-11', 12],
+    ['Compuestos', '22-09', 4],
+    ['Artefactos', '11-07', 2],
+    ['Documentación', '00-04', 1]
   ],
   com: [
-    ['Tableros', 'Tablero general', 1],
-    ['Tableros', 'Tablero seccional', 2],
-    ['Tableros', 'Puesta a tierra y mediciones', 1],
-    ['Interior', 'Boca de iluminación', 20],
-    ['Interior', 'Boca de tomacorriente', 16],
-    ['Galpón/Comercio', 'Luminaria tipo campana', 12],
-    ['Galpón/Comercio', 'Bandeja portacables', 40],
-    ['Galpón/Comercio', 'Toma industrial', 4],
-    ['Exterior/Cartelería', 'Alimentación de cartel luminoso', 1]
+    ['Acometida y Tableros', '24-03', 1],
+    ['Compuestos', '23-01', 14],
+    ['Compuestos', '23-02', 10],
+    ['Acometida y Tableros', '07-01', 8],
+    ['Artefactos', '11-15', 4],
+    ['Protecciones', '12-09', 1]
   ]
 };
 
-/* ===== Utilidades ===== */
+let precios = [];
+let filas = [];
+
 const $ = id => document.getElementById(id);
 const num = v => parseFloat(v) || 0;
-// Formatea a pesos argentinos según el selector de formato
-function money(n) {
-  const d = parseInt($('formato').value);
-  return new Intl.NumberFormat('es-AR', {style: 'currency', currency: 'ARS',
-    minimumFractionDigits: d, maximumFractionDigits: d}).format(n);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const opts = (arr, sel) => arr.map(x => `<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+function money(n){
+  const d = parseInt($('formato').value, 10) || 0;
+  return new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS',minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
 }
-function aviso(t) { $('msg').textContent = t; setTimeout(() => $('msg').textContent = '', 4000); }
-const opts = (lista, sel) => lista.map(x => `<option${x === sel ? ' selected' : ''}>${x}</option>`).join('');
-const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function aviso(t){ $('msg').textContent = t; clearTimeout(aviso._t); aviso._t = setTimeout(() => $('msg').textContent = '', 4000); }
 
-/* ===== Tabla de filas ===== */
-function dibujar() {
+function cargarEPACBase(){
+  precios = EPAC_BASE.items.map((it, idx) => ({
+    id: it.codigo || ('EP-' + (idx+1)),
+    codigo: it.codigo || '',
+    seccion: it.seccion || 'General',
+    n: it.item,
+    u: UNIDADES.includes(it.unidad) ? it.unidad : 'unidad',
+    p: num(it.precio),
+    cotizar: Boolean(it.cotizar),
+    nota: it.nota || ''
+  }));
+}
+function guardarPrecios(){ try{ localStorage.setItem(KEY+'_precios', JSON.stringify(precios)); }catch(_){} }
+
+function llenarFiltroSecciones(){
+  const secs = [...new Set(precios.map(x => x.seccion))].sort();
+  const cur = $('filtroSeccion').value;
+  $('filtroSeccion').innerHTML = `<option value="">Todas las secciones</option>` + secs.map(s => `<option${s===cur?' selected':''}>${esc(s)}</option>`).join('');
+}
+
+function dibujarPrecios(){
+  llenarFiltroSecciones();
+  const q = ($('filtroTexto').value || '').trim().toLowerCase();
+  const sec = $('filtroSeccion').value;
+  const lista = precios.map((x, idx) => ({x, idx})).filter(({x}) => {
+    if (sec && x.seccion !== sec) return false;
+    if (!q) return true;
+    return (x.codigo+' '+x.seccion+' '+x.n+' '+x.nota).toLowerCase().includes(q);
+  });
+  $('listaPrecios').innerHTML = lista.length ? lista.map(({x, idx}) => `
+    <tr class="${x.cotizar?'cotizar':''}" data-n="${idx}">
+      <td><input data-f="codigo" value="${esc(x.codigo)}" style="width:72px"></td>
+      <td><input data-f="seccion" value="${esc(x.seccion)}" style="width:140px"></td>
+      <td><input data-f="n" value="${esc(x.n)}"></td>
+      <td><select data-f="u">${opts(UNIDADES, x.u)}</select></td>
+      <td><input data-f="p" type="number" min="0" step="any" value="${x.p}" style="width:115px"></td>
+      <td><input data-f="nota" value="${esc(x.nota)}" placeholder="Nota"></td>
+      <td><button type="button" class="del" data-del="${idx}">✕</button></td>
+    </tr>`).join('') : `<tr><td colspan="7" class="hint" style="padding:10px">No hay ítems para este filtro. Tocá <strong>+ Agregar ítem</strong> o <strong>Restaurar base EPAC 11/2026</strong>.</td></tr>`;
+  guardarPrecios();
+}
+
+function agregarPrecio(){
+  const sec = $('filtroSeccion').value || 'Varios';
+  $('filtroTexto').value = '';
+  precios.unshift({id:'CUSTOM-'+Date.now().toString(36), codigo:'PROP', seccion:sec, n:'', u:'unidad', p:0, cotizar:false, nota:''});
+  dibujarPrecios();
+  const firstInp = $('listaPrecios').querySelector('input[data-f="n"]');
+  if (firstInp) firstInp.focus();
+}
+function restaurarEPAC(){
+  if (!confirm('¿Restaurar la lista base EPAC 11/2026?')) return;
+  cargarEPACBase(); sincronizar(); dibujarPrecios(); dibujar(); aviso('Base EPAC restaurada.');
+}
+function ajustar(){
+  const a = num($('ajuste').value);
+  if (!a) return aviso('Ingresá un porcentaje.');
+  precios.forEach(x => { if (!x.cotizar) x.p = Math.round(x.p * (1 + a/100)); });
+  $('ajuste').value = ''; dibujarPrecios(); dibujar(); aviso(`Ajuste del ${a}% aplicado.`);
+}
+
+$('filtroTexto').addEventListener('input', dibujarPrecios);
+$('filtroSeccion').addEventListener('change', dibujarPrecios);
+$('listaPrecios').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const tr = e.target.closest('tr'); if (!tr) return;
+  const x = precios[tr.dataset.n]; if (!x) return;
+  x[f] = f === 'p' ? num(e.target.value) : e.target.value;
+  if (f === 'p') x.cotizar = x.p === 0 && x.codigo.startsWith('13-');
+  guardarPrecios(); sincronizar(); totales();
+});
+$('listaPrecios').addEventListener('click', e => {
+  if (e.target.dataset.del === undefined) return;
+  const idx = parseInt(e.target.dataset.del, 10);
+  const x = precios[idx];
+  filas.forEach(r => { if (r.ref === x.id) r.ref = ''; });
+  precios.splice(idx, 1); dibujarPrecios(); dibujar();
+});
+$('impEPAC').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const d = JSON.parse(fr.result);
+      const arr = Array.isArray(d) ? d : (d.items || []);
+      precios = arr.map((it, idx) => ({
+        id: it.codigo || it.id || ('IMP-'+idx),
+        codigo: it.codigo || '',
+        seccion: it.seccion || 'General',
+        n: it.item || it.n || '',
+        u: UNIDADES.includes(it.unidad || it.u) ? (it.unidad || it.u) : 'unidad',
+        p: num(it.precio ?? it.p),
+        cotizar: Boolean(it.cotizar),
+        nota: it.nota || ''
+      }));
+      dibujarPrecios(); dibujar(); aviso('Tarifario EPAC importado.');
+    } catch(_) { aviso('JSON inválido.'); }
+  };
+  fr.readAsText(file); e.target.value = '';
+});
+
+function sincronizar(){
+  filas.forEach(r => {
+    const it = precios.find(x => x.id === r.ref || (x.codigo && x.codigo === r.ref));
+    if (it) { r.ref = it.id; r.i = it.n; r.u = it.u; r.p = it.p; r.cot = it.cotizar; r.cod = it.codigo; }
+    else { r.ref = ''; r.cot = false; }
+  });
+}
+
+function celdaSector(r){
+  const s = String(r.s || '').trim();
+  const v = r.sm ? '__otro' : SECTORES.includes(s) ? s : (s ? '__otro' : '');
+  const o = [`<option value=""${v===''?' selected':''}>Sector…</option>`]
+    .concat(SECTORES.map(x => `<option value="${esc(x)}"${v===x?' selected':''}>${esc(x)}</option>`),
+            `<option value="__otro"${v==='__otro'?' selected':''}>Otro…</option>`).join('');
+  return `<select data-f="ss" class="${v===''?'ph':v==='__otro'?'otro-sel':''}">${o}</select>` +
+    (v==='__otro' ? `<input data-f="s" value="${esc(r.s)}" placeholder="Sector">` : '');
+}
+
+function celdaRubro(r){
+  const groups = {};
+  precios.forEach(x => {
+    const g = x.seccion || 'General';
+    (groups[g] = groups[g] || []).push(x);
+  });
+  const selVal = r.ref || (r.m || (r.i && String(r.i).trim()) ? '__otro' : '');
+  let html = `<option value=""${selVal===''?' selected':''}>Elegí ítem EPAC…</option>`;
+  Object.keys(groups).sort().forEach(g => {
+    html += `<optgroup label="${esc(g)}">`;
+    groups[g].forEach(x => {
+      const lbl = `${x.codigo ? x.codigo+' · ':''}${x.n}${x.cotizar?' [A COTIZAR]':''}`;
+      html += `<option value="${esc(x.id)}"${selVal===x.id?' selected':''}>${esc(lbl)}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  html += `<option value="__otro"${selVal==='__otro'?' selected':''}>Otro (a mano)…</option>`;
+  return `<select data-f="ri" class="${selVal===''?'ph':selVal==='__otro'?'otro-sel':''}">${html}</select>` +
+    (selVal==='__otro' ? `<input data-f="i" value="${esc(r.i)}" placeholder="Descripción">` : '');
+}
+
+function dibujar(){
   sincronizar();
   $('filas').innerHTML = filas.map((r, n) => `
-    <tr class="${r.a ? 'adic' : ''}" data-n="${n}">
-      <td>${celdaSector(r, n)}</td>
-      <td>${celdaRubro(r)}</td>
-      <td><select data-f="u" ${r.ref ? 'disabled' : ''}>${opts(UNIDADES, r.u)}</select></td>
-      <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:75px"></td>
-      <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:110px" ${r.ref ? 'readonly class="ligado" title="Precio tomado de la lista de precios base"' : ''}></td>
-      <td class="sub">${money(num(r.q) * num(r.p))}</td>
-      <td><input data-f="a" type="checkbox" ${r.a ? 'checked' : ''}></td>
-      <td class="col-act"><button class="del" data-del="${n}" title="Eliminar fila">✕</button></td>
+    <tr class="${r.a?'adic ':''}${r.cot?'cotizar':''}" data-n="${n}">
+      <td>${celdaSector(r)}</td>
+      <td>${celdaRubro(r)} ${r.cot?'<span class="badge-cot">A cotizar</span>':''}</td>
+      <td><select data-f="u" ${(r.ref && !r.cot)?'disabled':''}>${opts(UNIDADES, r.u)}</select></td>
+      <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:72px"></td>
+      <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:105px" ${(r.ref && !r.cot)?'readonly class="ligado"':''} title="${r.cot?'Precio editable al cotizar':r.ref?'Precio ligado a EPAC':'Precio libre'}"></td>
+      <td class="sub">${money(num(r.q)*num(r.p))}</td>
+      <td><input data-f="a" type="checkbox" ${r.a?'checked':''}></td>
+      <td class="col-act" style="white-space:nowrap">${r.ref?'<button type="button" data-unlock="'+n+'" title="Editar precio solo acá" style="padding:3px 6px;margin-right:3px">✎</button>':''}<button type="button" class="del" data-del="${n}">✕</button></td>
     </tr>`).join('');
+  validarReglas();
   totales();
 }
-// Celda de sector: lista desplegable + campo de texto si elegís "Otro"
-function celdaSector(r, n) {
-  const s = String(r.s || '').trim();
-  const otros = [...new Set(filas.filter((x, k) => k !== n).map(x => String(x.s || '').trim()))]
-    .filter(x => x && !SECTORES.includes(x)); // sectores escritos a mano en otras filas
-  const lista = [...SECTORES, ...otros];
-  const v = r.sm ? '__otro' : lista.includes(s) ? s : s ? '__otro' : '';
-  const o = [`<option value=""${v === '' ? ' selected' : ''}>Elegí un sector…</option>`]
-    .concat(lista.map(x => `<option value="${esc(x)}"${v === x ? ' selected' : ''}>${esc(x)}</option>`),
-            `<option value="__otro"${v === '__otro' ? ' selected' : ''}>Otro (escribir)…</option>`).join('');
-  return `<select data-f="ss" class="${v === '' ? 'ph' : v === '__otro' ? 'otro-sel' : ''}">${o}</select>` +
-    (v === '__otro' ? `<input data-f="s" value="${esc(r.s)}" placeholder="Escribí el sector">` : '');
-}
-// Celda de rubro: ítems de la lista de precios + "Otro" (precio a mano)
-function celdaRubro(r) {
-  const v = r.ref ? r.ref : (r.m || String(r.i || '').trim()) ? '__otro' : '';
-  const o = [`<option value=""${v === '' ? ' selected' : ''}>Elegí un rubro…</option>`]
-    .concat(precios.map(x => `<option value="${x.id}"${v === x.id ? ' selected' : ''}>${esc(x.n.trim() || '(sin nombre)')}</option>`),
-            `<option value="__otro"${v === '__otro' ? ' selected' : ''}>Otro (escribir a mano)…</option>`).join('');
-  return `<select data-f="ri" class="${v === '' ? 'ph' : v === '__otro' ? 'otro-sel' : ''}">${o}</select>` +
-    (v === '__otro' ? `<input data-f="i" value="${esc(r.i)}" placeholder="Escribí el rubro">` : '');
-}
-function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false, ref: '', sm: false, m: false}); dibujar(); }
-function plantilla(k) {
-  if (filas.length && !confirm('Esto reemplaza las filas actuales. ¿Continuar?')) return;
-  filas = PLANTILLAS[k].map(([s, n, q]) => {
-    const it = precios.find(x => x.n === n); // se vincula a la lista de precios
-    return it ? {s, i: n, u: it.u, q, p: it.p, a: false, ref: it.id}
-              : {s, i: n, u: 'unidad', q, p: 0, a: false, ref: ''};
+
+function agregar(){ filas.push({s:'Compuestos',i:'',u:'boca',q:1,p:0,a:false,ref:'',sm:false,m:false}); dibujar(); }
+function plantilla(k){
+  if (filas.length && !confirm('¿Reemplazar filas actuales?')) return;
+  filas = PLANTILLAS[k].map(([s, cod, q]) => {
+    const it = precios.find(x => x.codigo === cod || x.id === cod);
+    return it ? {s,i:it.n,u:it.u,q,p:it.p,a:false,ref:it.id} : {s,i:cod,u:'unidad',q,p:0,a:false,ref:''};
   });
   dibujar();
 }
 
-/* ===== Lista de precios base ===== */
-function nuevoId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
-function cargarPreciosBase() { precios = PRECIOS_BASE.map(([n, u, p]) => ({id: nuevoId(), n, u, p})); }
-function guardarPrecios() { try { localStorage.setItem(KEY + 'Precios', JSON.stringify(precios)); } catch (e) {} }
-// Copia nombre, unidad y precio de la lista a las filas vinculadas
-function sincronizar() {
-  filas.forEach(r => {
-    const it = precios.find(x => x.id === r.ref);
-    if (it) { r.i = it.n; r.u = it.u; r.p = it.p; } else r.ref = '';
-  });
-}
-function actualizarRubros() { $('rubros').innerHTML = precios.map(x => `<option value="${esc(x.n)}">`).join(''); }
-function dibujarPrecios() {
-  $('listaPrecios').innerHTML = precios.map((x, n) => `
-    <tr data-n="${n}">
-      <td><input data-f="n" value="${esc(x.n)}" placeholder="Nombre del rubro"></td>
-      <td><select data-f="u">${opts(UNIDADES, x.u)}</select></td>
-      <td><input data-f="p" type="number" min="0" step="any" value="${x.p}" style="width:150px"></td>
-      <td><button class="del" data-del="${n}" title="Eliminar de la lista">✕</button></td>
-    </tr>`).join('');
-  actualizarRubros(); guardarPrecios();
-}
-function agregarPrecio() { precios.push({id: nuevoId(), n: '', u: 'unidad', p: 0}); dibujarPrecios(); }
-function restaurarPrecios() {
-  if (!confirm('Esto reemplaza tu lista por la lista de ejemplo. ¿Continuar?')) return;
-  cargarPreciosBase();
-  filas.forEach(r => { const it = precios.find(x => x.n === r.i); if (it) r.ref = it.id; });
-  dibujarPrecios(); dibujar();
-}
-// Ajuste porcentual a toda la lista (útil por inflación)
-function ajustar() {
-  const a = num($('ajuste').value);
-  if (!a) return aviso('Escribí un porcentaje de ajuste.');
-  precios.forEach(x => x.p = Math.round(num(x.p) * (1 + a / 100)));
-  $('ajuste').value = ''; dibujarPrecios(); dibujar(); aviso('Lista ajustada un ' + a + '%.');
-}
-// Al cambiar un precio se actualizan las filas del cómputo que lo usan
-$('listaPrecios').addEventListener('input', e => {
-  const f = e.target.dataset.f; if (!f) return;
-  const x = precios[e.target.closest('tr').dataset.n];
-  x[f] = f === 'p' ? num(e.target.value) : e.target.value;
-  actualizarRubros(); guardarPrecios(); dibujar();
-});
-$('listaPrecios').addEventListener('click', e => {
-  if (e.target.dataset.del === undefined) return;
-  const x = precios[e.target.dataset.del];
-  filas.forEach(r => { if (r.ref === x.id) r.ref = ''; }); // las filas conservan su precio actual
-  precios.splice(e.target.dataset.del, 1); dibujarPrecios(); dibujar();
-});
-// Edición de filas (delegación de eventos sobre el tbody)
 $('filas').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
-  const tr = e.target.closest('tr'), r = filas[tr.dataset.n];
-  if (f === 'ss') { // select de sector
-    const v = e.target.value;
-    if (v === '__otro') r.sm = true; else { r.sm = false; r.s = v; }
+  const tr = e.target.closest('tr'); if (!tr) return;
+  const r = filas[tr.dataset.n]; if (!r) return;
+  if (f === 'ss') {
+    if (e.target.value === '__otro') r.sm = true; else { r.sm = false; r.s = e.target.value; }
     dibujar(); return;
   }
-  if (f === 'ri') { // select de rubro: ítem de la lista, "otro" (a mano) o vacío
+  if (f === 'ri') {
     const v = e.target.value;
     if (v === '__otro') { r.ref = ''; r.m = true; }
-    else if (v === '') { r.ref = ''; r.m = false; r.i = ''; }
+    else if (!v) { r.ref = ''; r.m = false; r.i = ''; }
     else { r.ref = v; r.m = false; }
     dibujar(); return;
   }
-  r[f] = f === 'a' ? e.target.checked : e.target.value;
+  if (f === 'p') {
+    r.p = num(e.target.value);
+    if (r.cot) {
+      r.ref = ''; r.cot = false; r.m = true;
+      tr.classList.remove('cotizar');
+      const b = tr.querySelector('.badge-cot'); if (b) b.remove();
+      const uSel = tr.querySelector('select[data-f="u"]'); if (uSel) uSel.disabled = false;
+    }
+  } else {
+    r[f] = f === 'a' ? e.target.checked : e.target.value;
+  }
   if (f === 'a') tr.classList.toggle('adic', r.a);
-  tr.querySelector('.sub').textContent = money(num(r.q) * num(r.p));
-  totales();
+  tr.querySelector('.sub').textContent = money(num(r.q)*num(r.p));
+  validarReglas(); totales();
 });
 $('filas').addEventListener('click', e => {
-  if (e.target.dataset.del !== undefined) { filas.splice(e.target.dataset.del, 1); dibujar(); }
+  if (e.target.dataset.del !== undefined) { filas.splice(parseInt(e.target.dataset.del,10),1); dibujar(); return; }
+  if (e.target.dataset.unlock !== undefined) {
+    const r = filas[parseInt(e.target.dataset.unlock,10)];
+    if (r) { r.ref = ''; r.cot = false; r.m = true; dibujar(); }
+  }
 });
 
-/* ===== Cálculo de totales, recargo e hitos de pago ===== */
-function calcular() {
+function validarReglas(){
+  const tieneComp = filas.some(r => /^(21|22|23|24)-/.test(r.cod || ''));
+  const tieneSuelto = filas.some(r => /^(02|04|05|08|10)-/.test(r.cod || ''));
+  const aComp = $('alertComp');
+  aComp.classList.toggle('on', tieneComp && tieneSuelto);
+  aComp.textContent = (tieneComp && tieneSuelto) ? 'Atención: combinaste compuestos (21–24) con canalización/cableado suelto. Verificá no duplicar tareas.' : '';
+
+  const cots = filas.filter(r => r.cot && num(r.p) === 0);
+  const aCot = $('alertCot');
+  aCot.classList.toggle('on', cots.length > 0);
+  aCot.textContent = cots.length ? `Hay ${cots.length} ítem(s) sin tarifa base (A cotizar / $0) que no suman en el total.` : '';
+}
+
+function calcular(){
   let base = 0, adic = 0; const porSector = {};
   filas.forEach(r => {
+    if (r.cot && num(r.p) === 0) return;
     const s = num(r.q) * num(r.p);
     r.a ? adic += s : base += s;
     const sec = String(r.s || '').trim() || 'Sin sector';
     porSector[sec] = (porSector[sec] || 0) + s;
   });
-  const items = base + adic, t = $('recTipo').value;
-  const rec = t === 'pct' ? items * num($('recVal').value) / 100 : t === 'fijo' ? num($('recVal').value) : 0;
+  const items = base + adic;
+  const patSub = filas.filter(r => !(r.cot && num(r.p) === 0) && r.cod === '01-13').reduce((acc,r) => acc + num(r.q)*num(r.p), 0);
+  const extSub = filas.filter(r => !(r.cot && num(r.p) === 0) && /^(04-0[1-4]|22-)/.test(r.cod || '')).reduce((acc,r) => acc + num(r.q)*num(r.p), 0);
+  const recSuelo = $('recSuelo').checked ? patSub * 0.30 : 0;
+  const recCuplas = $('recCuplas').checked ? extSub * 0.25 : 0;
+  const recGest = $('aplicaGest').checked ? num($('matMonto').value) * 0.07 : 0;
+  const rec = recSuelo + recCuplas + recGest;
+
   const subt = items + rec;
-  const desc = subt * Math.min(num($('desc').value), 100) / 100; // descuento sobre ítems + recargo
+  const descPct = Math.min(Math.max(num($('desc').value), 0), 100);
+  const desc = subt * descPct / 100;
   const neto = subt - desc;
-  // IVA: "no" = no se discrimina, "mas" = se suma al neto, "inc" = los precios ya lo incluyen
-  const modo = $('ivaModo').value, al = num($('ivaAl').value) / 100;
-  const iva = modo === 'mas' ? neto * al : modo === 'inc' ? neto - neto / (1 + al) : 0;
+
+  const modo = $('ivaModo').value, al = num($('ivaAl').value)/100;
+  const iva = modo === 'mas' ? neto*al : modo === 'inc' ? neto - neto/(1+al) : 0;
   const total = modo === 'mas' ? neto + iva : neto;
-  const ant = total * num($('hAnt').value) / 100, av = total * num($('hAv').value) / 100;
-  return {base, adic, rec, subt, desc, neto, iva, modo, total, ant, av, cierre: total - ant - av, porSector};
+
+  let hA = Math.max(0, num($('hAnt').value));
+  let hB = Math.max(0, num($('hAv').value));
+  if (hA + hB > 100) hB = Math.max(0, 100 - hA);
+  const ant = total * hA / 100, av = total * hB / 100;
+  return {base,adic,recSuelo,recCuplas,recGest,rec,desc,descPct,neto,iva,modo,total,ant,av,cierre:total-ant-av,porSector};
 }
-function totales() {
+
+function totales(){
   const c = calcular();
-  const lin = (a, b, cls = '') => `<div class="${cls}">${a}</div><div class="r ${cls}">${b}</div>`;
+  const lin = (a,b,cls='') => `<div class="${cls}">${a}</div><div class="r ${cls}">${b}</div>`;
   const al = num($('ivaAl').value);
-  const etiqueta = {no: 'TOTAL (sin IVA)', mas: 'TOTAL con IVA', inc: 'TOTAL (IVA incluido)'}[c.modo];
+  const etq = {no:'TOTAL neto (sin IVA)',mas:'TOTAL con IVA',inc:'TOTAL (IVA incluido)'}[c.modo];
   $('tot').innerHTML =
     Object.keys(c.porSector).map(s => lin(esc(s), money(c.porSector[s]))).join('') +
-    lin('Ítems base', money(c.base)) +
-    lin('Adicionales (a validar)', money(c.adic)) +
-    lin('Recargo altura / andamios', money(c.rec)) +
-    (c.desc ? lin(`Descuento (${num($('desc').value)}%)`, '- ' + money(c.desc)) : '') +
-    (c.modo === 'mas' ? lin('Neto gravado', money(c.neto)) + lin(`IVA (${al}%)`, money(c.iva)) : '') +
+    lin('Base', money(c.base)) +
+    (c.adic ? lin('Adicionales', money(c.adic)) : '') +
+    (c.recSuelo ? lin('Recargo suelos duros (+30%)', money(c.recSuelo)) : '') +
+    (c.recCuplas ? lin('Cuplas roscadas (+25%)', money(c.recCuplas)) : '') +
+    (c.recGest ? lin('Gestión materiales (7%)', money(c.recGest)) : '') +
+    (c.desc ? lin(`Descuento (${c.descPct}%)`, '- '+money(c.desc)) : '') +
+    (c.modo === 'mas' ? lin('Neto', money(c.neto)) + lin(`IVA (${al}%)`, money(c.iva)) : '') +
     (c.modo === 'inc' ? lin(`IVA incluido (${al}%)`, money(c.iva)) : '') +
-    lin(etiqueta, money(c.total), 'big') +
-    lin('Anticipo', money(c.ant)) +
-    lin('Avance intermedio', money(c.av)) +
-    lin('Cierre de obra', money(c.cierre));
+    lin(etq, money(c.total), 'big') +
+    lin('Anticipo', money(c.ant)) + lin('Avance', money(c.av)) + lin('Cierre', money(c.cierre));
+  $('stickyInfo').textContent = `${filas.length} ítem(s) · Neto ${money(c.neto)}`;
+  $('stickyTotal').textContent = money(c.total);
 }
 
-/* ===== Avisos y textos dependientes ===== */
-function actualizar() {
-  // Vencimiento del presupuesto
+function actualizar(){
   const f = $('fecha').value;
   if (f) {
-    const d = new Date(f + 'T12:00:00'); d.setDate(d.getDate() + num($('validez').value));
+    const d = new Date(f+'T12:00:00'); d.setDate(d.getDate()+num($('validez').value));
     $('vence').textContent = 'Válido hasta el ' + d.toLocaleDateString('es-AR') + '.';
   }
-  // Aviso si la potencia supera el límite de Categoría III
-  const a = $('alertCat');
   const sup = num($('kw').value) > 10 && $('categoria').value.startsWith('Categoría III');
-  a.classList.toggle('on', sup);
-  a.textContent = sup ? 'La potencia estimada supera 10 kW: verificá la categoría de matrícula y quién debe firmar.' : '';
-  // Cláusula de materiales solo en modalidad "solo mano de obra"
+  $('alertCat').classList.toggle('on', sup);
+  $('alertCat').textContent = sup ? 'Potencia > 10 kW: verificá categoría y firma habilitada.' : '';
   $('clMat').closest('label').style.display = $('modalidad').value === 'mo' ? '' : 'none';
-  document.querySelectorAll('textarea').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
-  dibujar();
+  validarReglas(); totales();
 }
-document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', actualizar));
-document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('change', actualizar));
+document.querySelectorAll('[data-k]').forEach(el => { el.addEventListener('input', actualizar); el.addEventListener('change', actualizar); });
 
-/* ===== Pestañas ===== */
 $('tabs').addEventListener('click', e => {
-  const t = e.target.dataset.t; if (!t) return;
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b === e.target));
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === t));
+  const btn = e.target.closest('button[data-t]');
+  if (!btn) return;
+  const t = btn.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b===btn));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id===t));
+  if (t === 'pHist') dibujarHistorial();
   actualizar();
 });
 
-/* ===== Guardar / cargar / exportar / importar ===== */
-function recolectar() {
+function recolectar(){
   const campos = {};
-  document.querySelectorAll('[data-k]').forEach(el => campos[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value);
+  document.querySelectorAll('[data-k]').forEach(el => campos[el.dataset.k] = el.type==='checkbox' ? el.checked : el.value);
   return {campos, filas, precios};
 }
-function aplicar(d) {
+function aplicar(d){
   document.querySelectorAll('[data-k]').forEach(el => {
-    const v = d.campos[el.dataset.k]; if (v === undefined) return;
-    el.type === 'checkbox' ? el.checked = v : el.value = v;
+    let v = d.campos?.[el.dataset.k]; if (v===undefined) return;
+    if (el.id === 'categoria' && String(v).startsWith('Sin habilitación')) v = '';
+    el.type==='checkbox' ? el.checked = Boolean(v) : el.value = v;
   });
-  filas = d.filas || []; if (d.precios) precios = d.precios; dibujarPrecios(); actualizar();
+  filas = d.filas || [];
+  if (Array.isArray(d.precios) && d.precios.length) precios = d.precios;
+  dibujarPrecios(); dibujar(); actualizar();
 }
-function guardar() {
-  try { localStorage.setItem(KEY, JSON.stringify(recolectar())); aviso('Borrador guardado en este navegador.'); }
-  catch (e) { aviso('No se pudo guardar: el navegador bloqueó el almacenamiento.'); }
+function guardar(){ try{ localStorage.setItem(KEY, JSON.stringify(recolectar())); aviso('Borrador guardado.'); }catch(_){ aviso('Error al guardar.'); } }
+function cargar(){
+  try{ const s = localStorage.getItem(KEY); if (!s) return aviso('No hay borrador.'); aplicar(JSON.parse(s)); aviso('Borrador cargado.'); }catch(_){ aviso('No se pudo leer.'); }
 }
-function cargar() {
-  try {
-    const s = localStorage.getItem(KEY);
-    s ? (aplicar(JSON.parse(s)), aviso('Borrador cargado.')) : aviso('No hay ningún borrador guardado.');
-  } catch (e) { aviso('No se pudo leer el borrador.'); }
-}
-function exportar() {
+function exportar(){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(recolectar(), null, 2)], {type: 'application/json'}));
-  a.download = 'presupuesto-' + ($('fecha').value || 'borrador') + '.json'; a.click();
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(recolectar(),null,2)],{type:'application/json'}));
+  a.download = `presupuesto-${$('nro').value||$('fecha').value||'epac'}.json`; a.click();
 }
 $('imp').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
   const fr = new FileReader();
-  fr.onload = () => { try { aplicar(JSON.parse(fr.result)); aviso('Archivo importado.'); } catch (x) { aviso('El archivo JSON no es válido.'); } };
-  if (e.target.files[0]) fr.readAsText(e.target.files[0]);
-  e.target.value = '';
+  fr.onload = () => { try{ aplicar(JSON.parse(fr.result)); aviso('Importado.'); }catch(_){ aviso('JSON inválido.'); } };
+  fr.readAsText(f); e.target.value = '';
 });
 
-/* ===== Resumen para WhatsApp ===== */
-function whatsapp() {
-  const v = k => document.querySelector(`[data-k="${k}"]`).value, c = calcular();
-  const txt = [
-    '*Presupuesto de mano de obra eléctrica*',
-    `Obra: ${v('tipo')} - ${v('ubicacion') || 's/d'}`,
-    `Cliente: ${v('cliente') || 's/d'}`,
-    `Electricista: ${v('electricista') || 's/d'}${v('matricula') ? ` (Mat. ERSeP ${v('matricula')}, ${v('categoria')})` : ''}`,
-    `Modalidad: ${$('modalidad').selectedOptions[0].text}`, '',
-    ...Object.keys(c.porSector).map(s => `- ${s}: ${money(c.porSector[s])}`),
-    c.adic ? `Adicionales a validar: ${money(c.adic)}` : '',
-    c.rec ? `Recargo altura/andamios: ${money(c.rec)}` : '',
-    c.desc ? `Descuento (${num($('desc').value)}%): -${money(c.desc)}` : '',
-    c.modo === 'mas' ? `Neto: ${money(c.neto)} + IVA ${num($('ivaAl').value)}%: ${money(c.iva)}` : '',
-    `*TOTAL: ${money(c.total)}* (${{no: 'sin IVA', mas: 'con IVA', inc: 'IVA incluido'}[c.modo]})`, '',
-    `Pagos: anticipo ${money(c.ant)} / avance ${money(c.av)} / cierre ${money(c.cierre)}`,
-    $('vence').textContent
-  ].filter(l => l !== '').join('\n');
-  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
-    .then(() => aviso('Resumen copiado. Pegalo en WhatsApp.'))
-    .catch(() => prompt('Copiá el resumen:', txt));
+function leerHistorial(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }catch(_){ return []; } }
+function guardarHistorial(){
+  const data = recolectar(), c = calcular();
+  const h = leerHistorial();
+  h.unshift({
+    id: Date.now().toString(36),
+    nro: data.campos.nro || 's/n',
+    cliente: data.campos.cliente || 'Sin cliente',
+    ubicacion: data.campos.ubicacion || '',
+    fecha: data.campos.fecha || '',
+    total: c.total,
+    data
+  });
+  localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 40)));
+  aviso('Guardado en historial.');
+}
+function dibujarHistorial(){
+  const h = leerHistorial();
+  $('histList').innerHTML = h.length ? h.map(x => `
+    <div class="hist-item">
+      <div><strong>${esc(x.nro)}</strong> · ${esc(x.cliente)} <span class="hint">${esc(x.ubicacion)} · ${esc(x.fecha)}</span></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <strong>${money(x.total)}</strong>
+        <button type="button" onclick="abrirHist('${x.id}')">Abrir</button>
+        <button type="button" class="del" onclick="borrarHist('${x.id}')">✕</button>
+      </div>
+    </div>`).join('') : `<p class="hint">Todavía no hay presupuestos guardados.</p>`;
+}
+function abrirHist(id){
+  const item = leerHistorial().find(x => x.id === id); if (!item) return;
+  aplicar(item.data);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t==='p3'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id==='p3'));
+  aviso(`Presupuesto ${item.nro} cargado.`);
+}
+function borrarHist(id){
+  localStorage.setItem(HIST_KEY, JSON.stringify(leerHistorial().filter(x => x.id !== id)));
+  dibujarHistorial();
 }
 
-/* ===== Impresión / PDF: oculta los campos que quedaron vacíos ===== */
+function whatsapp(){
+  const v = k => document.querySelector(`[data-k="${k}"]`).value, c = calcular();
+  const txt = [
+    `*Presupuesto eléctrico ${v('nro') ? '#'+v('nro') : ''} (Base EPAC)*`,
+    `Obra: ${v('tipo')} - ${v('ubicacion')||'s/d'}`,
+    `Cliente: ${v('cliente')||'s/d'}`,
+    `Electricista: ${v('electricista')||'s/d'}`, '',
+    ...Object.keys(c.porSector).map(s => `- ${s}: ${money(c.porSector[s])}`),
+    c.rec ? `Recargos/gestión: ${money(c.rec)}` : '',
+    c.desc ? `Descuento (${c.descPct}%): -${money(c.desc)}` : '',
+    c.modo==='mas' ? `Neto: ${money(c.neto)} + IVA ${num($('ivaAl').value)}%: ${money(c.iva)}` : '',
+    `*TOTAL: ${money(c.total)}*`, '',
+    `Pagos: anticipo ${money(c.ant)} / avance ${money(c.av)} / cierre ${money(c.cierre)}`,
+    $('vence').textContent
+  ].filter(Boolean).join('\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+    .then(() => aviso('Copiado para WhatsApp.'))
+    .catch(() => prompt('Copiá:', txt));
+}
+
+function nuevo(){ if (!confirm('¿Empezar un presupuesto nuevo?')) return; filas = []; $('cliente').value=''; $('ubicacion').value=''; $('nro').value = '00'+(leerHistorial().length+1)+'-2026'; dibujar(); actualizar(); }
+
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('#p1 label, #p2 label').forEach(l => {
     const c = l.querySelector('input, select, textarea'); if (!c) return;
     const vacio = c.type === 'checkbox' ? !c.checked
-      : c.tagName === 'SELECT' ? (c.id === 'categoria' && c.value.startsWith('Sin habilitación'))
+      : c.tagName === 'SELECT' ? (c.value.trim() === '' || c.value.startsWith('Sin habilitación'))
       : c.value.trim() === '';
     l.classList.toggle('vacio', vacio);
   });
-  document.querySelectorAll('#filas tr').forEach(tr => { // filas del cómputo sin rubro ni importe
-    const r = filas[tr.dataset.n];
-    tr.classList.toggle('vacio', !String(r.i).trim() && num(r.q) * num(r.p) === 0);
+  document.querySelectorAll('#filas tr').forEach(tr => {
+    const r = filas[tr.dataset.n]; if (!r) return;
+    tr.classList.toggle('vacio', !String(r.i || '').trim() && num(r.q) * num(r.p) === 0);
   });
 });
 window.addEventListener('afterprint', () => document.querySelectorAll('.vacio').forEach(e => e.classList.remove('vacio')));
 
-/* ===== Inicio ===== */
-function nuevo() {
-  if (!confirm('¿Empezar un presupuesto nuevo? Se borran los datos de la pantalla.')) return;
-  location.reload();
-}
-$('fecha').value = new Date().toISOString().slice(0, 10);
+$('fecha').value = new Date().toISOString().slice(0,10);
+$('nro').value = '00'+(leerHistorial().length+1)+'-2026';
 $('clNorm').value = TEXTOS.norm; $('clExc').value = TEXTOS.exc; $('clMat').value = TEXTOS.mat;
-// La lista de precios se recuerda sola entre presupuestos
-try { precios = JSON.parse(localStorage.getItem(KEY + 'Precios')) || []; } catch (e) { precios = []; }
-if (!precios.length) cargarPreciosBase();
+try{ const raw = JSON.parse(localStorage.getItem(KEY+'_precios')); precios = Array.isArray(raw) ? raw : []; }catch(_){ precios = []; }
+if (!precios.length) cargarEPACBase();
 dibujarPrecios();
+plantilla('comp_dom');
 actualizar();
-
-/* ===== App instalable: registra el service worker (modo sin internet) ===== */
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 }
+</script>
+<script type="module">
+  // Importa los módulos necesarios desde el CDN de Firebase
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+  // Configuración de tu proyecto "Calculadora presupuesto"
+  const firebaseConfig = {
+    apiKey: "AIzaSyATNm0m8PpkR0RrHR5mcAFRiM0mBC7jGZA", // Reemplaza con tu API Key real
+    authDomain: "calculadora-presupuesto-7fd30.firebaseapp.com",
+    projectId: "calculadora-presupuesto-7fd30",
+    storageBucket: "calculadora-presupuesto-7fd30.firebasestorage.app",
+    messagingSenderId: "910584024545",
+    appId: "1:910584024545:web:ff7edaf73bfc99090f16a0" // Reemplaza con tu App ID real
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  
+  // Inicializar servicios
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  // Ejemplo: Escuchar cambios en el estado de autenticación
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      console.log("Usuario autenticado:", user.uid);
+    } else {
+      console.log("No hay usuario autenticado");
+    }
+  });
 </script>
 </body>
 </html>
