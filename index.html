@@ -46,6 +46,7 @@ td input,td select{padding:4px 6px}
 .num{text-align:right}
 .sub{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:6px}
 tr.adic{background:var(--warnbg)}
+.ligado{background:#e8f0f9}
 .tot{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:460px;margin-left:auto;font-variant-numeric:tabular-nums}
 .tot .r{text-align:right}
 .tot .big{font-size:1.2rem;font-weight:700;border-top:2px solid var(--steel);padding-top:4px;color:var(--steel)}
@@ -61,6 +62,7 @@ tr.adic{background:var(--warnbg)}
   .panel{display:block!important;border:0;padding:6px 0;page-break-inside:avoid}
   input,select,textarea{border:0;padding:0;appearance:none;-webkit-appearance:none;background:none}
   table{min-width:0}tr{page-break-inside:avoid}
+  #pPrecios{display:none!important}
 }
 </style>
 </head>
@@ -87,6 +89,7 @@ tr.adic{background:var(--warnbg)}
 <div class="tabs no-print" id="tabs">
   <button data-t="p1" class="on">Datos</button>
   <button data-t="p2">Relevamiento</button>
+  <button data-t="pPrecios">Precios</button>
   <button data-t="p3">Cómputo</button>
   <button data-t="p4">Cláusulas</button>
 </div>
@@ -96,9 +99,10 @@ tr.adic{background:var(--warnbg)}
   <h2>Datos del presupuesto</h2>
   <div class="grid">
     <label>Electricista<input data-k="electricista" placeholder="Nombre y apellido"></label>
-    <label>Matrícula ERSeP<input data-k="matricula" placeholder="N.º de matrícula"></label>
+    <label>Matrícula ERSeP (opcional)<input data-k="matricula" placeholder="Dejar vacío si está en trámite"></label>
     <label>Categoría
       <select data-k="categoria" id="categoria">
+        <option>Sin habilitación ERSeP (en trámite)</option>
         <option>Categoría III (hasta 10 kW)</option>
         <option>Categoría II</option>
         <option>Categoría I</option>
@@ -138,6 +142,27 @@ tr.adic{background:var(--warnbg)}
   <div class="alert" id="alertCat"></div>
 </section>
 
+<!-- ===== Lista de precios base ===== -->
+<section class="panel" id="pPrecios">
+  <h2>Lista de precios base</h2>
+  <p class="hint">Cargá acá tus precios. Cuando cambies uno, todas las filas del Cómputo que usen ese ítem se actualizan solas. Los valores iniciales son de ejemplo. La lista se guarda sola en este dispositivo.</p>
+  <div class="bar">
+    <button class="pri" onclick="agregarPrecio()">+ Agregar ítem a la lista</button>
+    <button onclick="restaurarPrecios()">Restaurar lista de ejemplo</button>
+  </div>
+  <div class="row">
+    <label>Ajuste general (%)<input type="number" step="any" id="ajuste" placeholder="ej: 10 o -5"></label>
+    <button onclick="ajustar()">Aplicar a toda la lista</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Rubro / ítem</th><th>Unidad</th><th>Precio base (ARS)</th><th></th></tr></thead>
+      <tbody id="listaPrecios"></tbody>
+    </table>
+  </div>
+  <datalist id="rubros"></datalist>
+</section>
+
 <!-- ===== 3. Cómputo y mano de obra ===== -->
 <section class="panel" id="p3">
   <h2>Cómputo y mano de obra</h2>
@@ -146,7 +171,7 @@ tr.adic{background:var(--warnbg)}
     <button onclick="plantilla('com')">Plantilla comercial / galpón</button>
     <button onclick="agregar()">+ Agregar fila</button>
   </div>
-  <p class="hint no-print">Los valores de las plantillas son de ejemplo: reemplazalos por tu lista de precios.</p>
+  <p class="hint no-print">Elegí o escribí un rubro de tu lista de precios (pestaña Precios) y el valor se completa solo. Si escribís otro nombre, cargás el precio a mano.</p>
   <datalist id="sectores">
     <option value="Tableros"><option value="Interior"><option value="Galpón/Comercio"><option value="Exterior/Cartelería">
   </datalist>
@@ -163,6 +188,16 @@ tr.adic{background:var(--warnbg)}
     <label>Valor del recargo<input type="number" min="0" step="any" data-k="recVal" id="recVal" value="0"></label>
     <label>Anticipo (%)<input type="number" min="0" max="100" data-k="hAnt" id="hAnt" value="40"></label>
     <label>Avance intermedio (%)<input type="number" min="0" max="100" data-k="hAv" id="hAv" value="30"></label>
+  </div>
+
+  <div class="row">
+    <label>Descuento (%)<input type="number" min="0" max="100" step="any" data-k="desc" id="desc" value="0"></label>
+    <label>IVA
+      <select data-k="ivaModo" id="ivaModo">
+        <option value="no">Sin IVA (no se discrimina)</option>
+        <option value="mas">Más IVA (se suma al total)</option>
+        <option value="inc">IVA incluido en los precios</option></select></label>
+    <label>Alícuota IVA (%)<input type="number" min="0" step="any" data-k="ivaAl" id="ivaAl" value="21"></label>
   </div>
 
   <div class="tot" id="tot"></div>
@@ -185,35 +220,55 @@ tr.adic{background:var(--warnbg)}
 const KEY = 'presupuestoElectrico';
 const SECTORES = ['Tableros', 'Interior', 'Galpón/Comercio', 'Exterior/Cartelería'];
 const UNIDADES = ['boca', 'ml', 'tablero', 'unidad', 'global'];
-let filas = []; // cada fila: {s, i, u, q, p, a}
+let filas = []; // cada fila: {s, i, u, q, p, a, ref}  (ref = id del ítem de la lista de precios)
+let precios = []; // lista base: {id, n, u, p}
 
 const TEXTOS = {
-  norm: 'Las tareas se ejecutan conforme a la Ley Provincial N.º 10.281 y la normativa del ERSeP aplicable, por profesional matriculado. Los cálculos, la categoría de matrícula requerida y las incumbencias deben ser validados técnicamente antes de ejecutar la obra; este presupuesto no reemplaza el proyecto ni la documentación técnica exigible.',
+  norm: 'Las tareas se ejecutan conforme a la Ley Provincial N.º 10.281 y la normativa del ERSeP aplicable. Los cálculos, la categoría de matrícula requerida y las incumbencias deben ser validados técnicamente antes de ejecutar la obra; este presupuesto no reemplaza el proyecto ni la documentación técnica exigible.',
   exc: 'Quedan excluidos: trabajos de albañilería (canaletas, amure, revoques, pintura), alquiler o provisión de elevadores y andamios (salvo que se detalle), cambios de arquitectura o de proyecto posteriores a este presupuesto, trámites y tasas ante la distribuidora o el ERSeP, y reparación de instalaciones existentes no relevadas.',
   mat: 'El presente presupuesto contempla solo mano de obra. Los materiales deben ser normalizados (con sello de seguridad eléctrica vigente) y provistos por el comitente en obra, en tiempo y forma.'
 };
 
+// Lista de precios base de ejemplo: [nombre, unidad, precio]. Se edita desde la pestaña "Precios".
+const PRECIOS_BASE = [
+  ['Tablero seccional completo con protecciones', 'tablero', 180000],
+  ['Puesta a tierra: jabalina y conexionado', 'global', 120000],
+  ['Boca de iluminación', 'boca', 14000],
+  ['Boca de tomacorriente', 'boca', 14000],
+  ['Boca de punto y combinación', 'boca', 12000],
+  ['Cañería y cableado de alimentación', 'ml', 3500],
+  ['Luminaria exterior', 'unidad', 15000],
+  ['Conexión de acometida a pilar', 'global', 150000],
+  ['Tablero general', 'tablero', 350000],
+  ['Tablero seccional', 'tablero', 220000],
+  ['Puesta a tierra y mediciones', 'global', 180000],
+  ['Luminaria tipo campana', 'unidad', 28000],
+  ['Bandeja portacables', 'ml', 9000],
+  ['Toma industrial', 'unidad', 32000],
+  ['Alimentación de cartel luminoso', 'global', 90000]
+];
+// Plantillas: [sector, ítem de la lista de precios, cantidad]
 const PLANTILLAS = {
   dom: [
-    ['Tableros', 'Tablero seccional completo con protecciones', 'tablero', 1, 180000],
-    ['Tableros', 'Puesta a tierra: jabalina y conexionado', 'global', 1, 120000],
-    ['Interior', 'Boca de iluminación', 'boca', 14, 14000],
-    ['Interior', 'Boca de tomacorriente', 'boca', 20, 14000],
-    ['Interior', 'Boca de punto y combinación', 'boca', 6, 12000],
-    ['Interior', 'Cañería y cableado de alimentación', 'ml', 60, 3500],
-    ['Exterior/Cartelería', 'Luminaria exterior', 'unidad', 4, 15000],
-    ['Exterior/Cartelería', 'Conexión de acometida a pilar', 'global', 1, 150000]
+    ['Tableros', 'Tablero seccional completo con protecciones', 1],
+    ['Tableros', 'Puesta a tierra: jabalina y conexionado', 1],
+    ['Interior', 'Boca de iluminación', 14],
+    ['Interior', 'Boca de tomacorriente', 20],
+    ['Interior', 'Boca de punto y combinación', 6],
+    ['Interior', 'Cañería y cableado de alimentación', 60],
+    ['Exterior/Cartelería', 'Luminaria exterior', 4],
+    ['Exterior/Cartelería', 'Conexión de acometida a pilar', 1]
   ],
   com: [
-    ['Tableros', 'Tablero general', 'tablero', 1, 350000],
-    ['Tableros', 'Tablero seccional', 'tablero', 2, 220000],
-    ['Tableros', 'Puesta a tierra y mediciones', 'global', 1, 180000],
-    ['Interior', 'Boca de iluminación', 'boca', 20, 15000],
-    ['Interior', 'Boca de tomacorriente', 'boca', 16, 15000],
-    ['Galpón/Comercio', 'Luminaria tipo campana', 'unidad', 12, 28000],
-    ['Galpón/Comercio', 'Bandeja portacables', 'ml', 40, 9000],
-    ['Galpón/Comercio', 'Toma industrial', 'unidad', 4, 32000],
-    ['Exterior/Cartelería', 'Alimentación de cartel luminoso', 'global', 1, 90000]
+    ['Tableros', 'Tablero general', 1],
+    ['Tableros', 'Tablero seccional', 2],
+    ['Tableros', 'Puesta a tierra y mediciones', 1],
+    ['Interior', 'Boca de iluminación', 20],
+    ['Interior', 'Boca de tomacorriente', 16],
+    ['Galpón/Comercio', 'Luminaria tipo campana', 12],
+    ['Galpón/Comercio', 'Bandeja portacables', 40],
+    ['Galpón/Comercio', 'Toma industrial', 4],
+    ['Exterior/Cartelería', 'Alimentación de cartel luminoso', 1]
   ]
 };
 
@@ -232,31 +287,99 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').
 
 /* ===== Tabla de filas ===== */
 function dibujar() {
+  sincronizar();
   $('filas').innerHTML = filas.map((r, n) => `
     <tr class="${r.a ? 'adic' : ''}" data-n="${n}">
       <td><input data-f="s" list="sectores" value="${esc(r.s)}" placeholder="Elegí o escribí"></td>
-      <td><input data-f="i" value="${esc(r.i)}"></td>
-      <td><select data-f="u">${opts(UNIDADES, r.u)}</select></td>
+      <td><input data-f="i" list="rubros" value="${esc(r.i)}" placeholder="Escribí o elegí de la lista"></td>
+      <td><select data-f="u" ${r.ref ? 'disabled' : ''}>${opts(UNIDADES, r.u)}</select></td>
       <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:75px"></td>
-      <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:110px"></td>
+      <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:110px" ${r.ref ? 'readonly class="ligado" title="Precio tomado de la lista de precios base"' : ''}></td>
       <td class="sub">${money(num(r.q) * num(r.p))}</td>
       <td><input data-f="a" type="checkbox" ${r.a ? 'checked' : ''}></td>
       <td class="col-act"><button class="del" data-del="${n}" title="Eliminar fila">✕</button></td>
     </tr>`).join('');
   totales();
 }
-function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false}); dibujar(); }
+function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false, ref: ''}); dibujar(); }
 function plantilla(k) {
   if (filas.length && !confirm('Esto reemplaza las filas actuales. ¿Continuar?')) return;
-  filas = PLANTILLAS[k].map(([s, i, u, q, p]) => ({s, i, u, q, p, a: false}));
+  filas = PLANTILLAS[k].map(([s, n, q]) => {
+    const it = precios.find(x => x.n === n); // se vincula a la lista de precios
+    return it ? {s, i: n, u: it.u, q, p: it.p, a: false, ref: it.id}
+              : {s, i: n, u: 'unidad', q, p: 0, a: false, ref: ''};
+  });
   dibujar();
 }
+
+/* ===== Lista de precios base ===== */
+function nuevoId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function cargarPreciosBase() { precios = PRECIOS_BASE.map(([n, u, p]) => ({id: nuevoId(), n, u, p})); }
+function guardarPrecios() { try { localStorage.setItem(KEY + 'Precios', JSON.stringify(precios)); } catch (e) {} }
+// Copia nombre, unidad y precio de la lista a las filas vinculadas
+function sincronizar() {
+  filas.forEach(r => {
+    const it = precios.find(x => x.id === r.ref);
+    if (it) { r.i = it.n; r.u = it.u; r.p = it.p; } else r.ref = '';
+  });
+}
+function actualizarRubros() { $('rubros').innerHTML = precios.map(x => `<option value="${esc(x.n)}">`).join(''); }
+function dibujarPrecios() {
+  $('listaPrecios').innerHTML = precios.map((x, n) => `
+    <tr data-n="${n}">
+      <td><input data-f="n" value="${esc(x.n)}" placeholder="Nombre del rubro"></td>
+      <td><select data-f="u">${opts(UNIDADES, x.u)}</select></td>
+      <td><input data-f="p" type="number" min="0" step="any" value="${x.p}" style="width:150px"></td>
+      <td><button class="del" data-del="${n}" title="Eliminar de la lista">✕</button></td>
+    </tr>`).join('');
+  actualizarRubros(); guardarPrecios();
+}
+function agregarPrecio() { precios.push({id: nuevoId(), n: '', u: 'unidad', p: 0}); dibujarPrecios(); }
+function restaurarPrecios() {
+  if (!confirm('Esto reemplaza tu lista por la lista de ejemplo. ¿Continuar?')) return;
+  cargarPreciosBase();
+  filas.forEach(r => { const it = precios.find(x => x.n === r.i); if (it) r.ref = it.id; });
+  dibujarPrecios(); dibujar();
+}
+// Ajuste porcentual a toda la lista (útil por inflación)
+function ajustar() {
+  const a = num($('ajuste').value);
+  if (!a) return aviso('Escribí un porcentaje de ajuste.');
+  precios.forEach(x => x.p = Math.round(num(x.p) * (1 + a / 100)));
+  $('ajuste').value = ''; dibujarPrecios(); dibujar(); aviso('Lista ajustada un ' + a + '%.');
+}
+// Al cambiar un precio se actualizan las filas del cómputo que lo usan
+$('listaPrecios').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const x = precios[e.target.closest('tr').dataset.n];
+  x[f] = f === 'p' ? num(e.target.value) : e.target.value;
+  actualizarRubros(); guardarPrecios(); dibujar();
+});
+$('listaPrecios').addEventListener('click', e => {
+  if (e.target.dataset.del === undefined) return;
+  const x = precios[e.target.dataset.del];
+  filas.forEach(r => { if (r.ref === x.id) r.ref = ''; }); // las filas conservan su precio actual
+  precios.splice(e.target.dataset.del, 1); dibujarPrecios(); dibujar();
+});
 // Edición de filas (delegación de eventos sobre el tbody)
 $('filas').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const tr = e.target.closest('tr'), r = filas[tr.dataset.n];
   r[f] = f === 'a' ? e.target.checked : e.target.value;
   if (f === 'a') tr.classList.toggle('adic', r.a);
+  if (f === 'i') { // ¿el nombre coincide con un ítem de la lista de precios?
+    const nom = e.target.value.trim().toLowerCase();
+    const it = nom && precios.find(x => x.n.trim().toLowerCase() === nom);
+    const nuevaRef = it ? it.id : '';
+    if (nuevaRef !== (r.ref || '')) { // cambió el vínculo: redibujar y devolver el foco al campo
+      r.ref = nuevaRef;
+      const n = tr.dataset.n, len = e.target.value.length;
+      dibujar();
+      const campo = $('filas').querySelector(`tr[data-n="${n}"] [data-f="i"]`);
+      campo.focus(); campo.setSelectionRange(len, len);
+      return;
+    }
+  }
   tr.querySelector('.sub').textContent = money(num(r.q) * num(r.p));
   totales();
 });
@@ -275,19 +398,30 @@ function calcular() {
   });
   const items = base + adic, t = $('recTipo').value;
   const rec = t === 'pct' ? items * num($('recVal').value) / 100 : t === 'fijo' ? num($('recVal').value) : 0;
-  const total = items + rec;
+  const subt = items + rec;
+  const desc = subt * Math.min(num($('desc').value), 100) / 100; // descuento sobre ítems + recargo
+  const neto = subt - desc;
+  // IVA: "no" = no se discrimina, "mas" = se suma al neto, "inc" = los precios ya lo incluyen
+  const modo = $('ivaModo').value, al = num($('ivaAl').value) / 100;
+  const iva = modo === 'mas' ? neto * al : modo === 'inc' ? neto - neto / (1 + al) : 0;
+  const total = modo === 'mas' ? neto + iva : neto;
   const ant = total * num($('hAnt').value) / 100, av = total * num($('hAv').value) / 100;
-  return {base, adic, rec, total, ant, av, cierre: total - ant - av, porSector};
+  return {base, adic, rec, subt, desc, neto, iva, modo, total, ant, av, cierre: total - ant - av, porSector};
 }
 function totales() {
   const c = calcular();
   const lin = (a, b, cls = '') => `<div class="${cls}">${a}</div><div class="r ${cls}">${b}</div>`;
+  const al = num($('ivaAl').value);
+  const etiqueta = {no: 'TOTAL (sin IVA)', mas: 'TOTAL con IVA', inc: 'TOTAL (IVA incluido)'}[c.modo];
   $('tot').innerHTML =
     Object.keys(c.porSector).map(s => lin(esc(s), money(c.porSector[s]))).join('') +
     lin('Ítems base', money(c.base)) +
     lin('Adicionales (a validar)', money(c.adic)) +
     lin('Recargo altura / andamios', money(c.rec)) +
-    lin('Total mano de obra', money(c.total), 'big') +
+    (c.desc ? lin(`Descuento (${num($('desc').value)}%)`, '- ' + money(c.desc)) : '') +
+    (c.modo === 'mas' ? lin('Neto gravado', money(c.neto)) + lin(`IVA (${al}%)`, money(c.iva)) : '') +
+    (c.modo === 'inc' ? lin(`IVA incluido (${al}%)`, money(c.iva)) : '') +
+    lin(etiqueta, money(c.total), 'big') +
     lin('Anticipo', money(c.ant)) +
     lin('Avance intermedio', money(c.av)) +
     lin('Cierre de obra', money(c.cierre));
@@ -326,14 +460,14 @@ $('tabs').addEventListener('click', e => {
 function recolectar() {
   const campos = {};
   document.querySelectorAll('[data-k]').forEach(el => campos[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value);
-  return {campos, filas};
+  return {campos, filas, precios};
 }
 function aplicar(d) {
   document.querySelectorAll('[data-k]').forEach(el => {
     const v = d.campos[el.dataset.k]; if (v === undefined) return;
     el.type === 'checkbox' ? el.checked = v : el.value = v;
   });
-  filas = d.filas || []; actualizar();
+  filas = d.filas || []; if (d.precios) precios = d.precios; dibujarPrecios(); actualizar();
 }
 function guardar() {
   try { localStorage.setItem(KEY, JSON.stringify(recolectar())); aviso('Borrador guardado en este navegador.'); }
@@ -364,12 +498,14 @@ function whatsapp() {
     '*Presupuesto de mano de obra eléctrica*',
     `Obra: ${v('tipo')} - ${v('ubicacion') || 's/d'}`,
     `Cliente: ${v('cliente') || 's/d'}`,
-    `Electricista: ${v('electricista') || 's/d'} (Mat. ERSeP ${v('matricula') || 's/d'}, ${v('categoria')})`,
+    `Electricista: ${v('electricista') || 's/d'}${v('matricula') ? ` (Mat. ERSeP ${v('matricula')}, ${v('categoria')})` : ''}`,
     `Modalidad: ${$('modalidad').selectedOptions[0].text}`, '',
     ...Object.keys(c.porSector).map(s => `- ${s}: ${money(c.porSector[s])}`),
     c.adic ? `Adicionales a validar: ${money(c.adic)}` : '',
     c.rec ? `Recargo altura/andamios: ${money(c.rec)}` : '',
-    `*TOTAL: ${money(c.total)}*`, '',
+    c.desc ? `Descuento (${num($('desc').value)}%): -${money(c.desc)}` : '',
+    c.modo === 'mas' ? `Neto: ${money(c.neto)} + IVA ${num($('ivaAl').value)}%: ${money(c.iva)}` : '',
+    `*TOTAL: ${money(c.total)}* (${{no: 'sin IVA', mas: 'con IVA', inc: 'IVA incluido'}[c.modo]})`, '',
     `Pagos: anticipo ${money(c.ant)} / avance ${money(c.av)} / cierre ${money(c.cierre)}`,
     $('vence').textContent
   ].filter(l => l !== '').join('\n');
@@ -385,6 +521,10 @@ function nuevo() {
 }
 $('fecha').value = new Date().toISOString().slice(0, 10);
 $('clNorm').value = TEXTOS.norm; $('clExc').value = TEXTOS.exc; $('clMat').value = TEXTOS.mat;
+// La lista de precios se recuerda sola entre presupuestos
+try { precios = JSON.parse(localStorage.getItem(KEY + 'Precios')) || []; } catch (e) { precios = []; }
+if (!precios.length) cargarPreciosBase();
+dibujarPrecios();
 actualizar();
 
 /* ===== App instalable: registra el service worker (modo sin internet) ===== */

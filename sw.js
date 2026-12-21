@@ -1,6 +1,6 @@
 /* Service worker: cache de los archivos de la app.
    Si cambiás algún archivo, subí el número de VERSION para que se actualice. */
-const VERSION = 'presupuesto-v2';
+const VERSION = 'presupuesto-v3';
 const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
