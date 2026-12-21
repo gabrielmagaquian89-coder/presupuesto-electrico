@@ -1,5 +1,5 @@
-const VERSION = 'presupuesto-epac-v8';
-const ARCHIVOS = ['./', 'index.html', 'sync.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'presupuesto-epac-v9';
+const ARCHIVOS = ['./', 'index.html', 'sync.js', 'mejoras.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)));

@@ -197,9 +197,12 @@ window.guardarHistorial = function () {
   const hist = leerHistorial();
   if (!hist.length) return;
   hist[0].upd = Date.now();
+  if (window.__nombreHist) hist[0].nombre = window.__nombreHist;
   try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (_) {}
   subir(hist[0]);
 };
+// mejoras.js avisa cuando cambia un presupuesto del historial (ej. nombre) para subirlo de nuevo
+window.addEventListener('epac:hist-actualizado', e => { if (user && e.detail) subir(e.detail); });
 const _borrarHist = window.borrarHist;
 window.borrarHist = function (id) {
   _borrarHist(id);
