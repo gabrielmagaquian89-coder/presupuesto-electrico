@@ -48,6 +48,7 @@ td input,td select{padding:4px 6px}
 .sub{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-right:6px}
 tr.adic{background:var(--warnbg)}
 .ligado{background:#e8f0f9}
+td input[data-f="s"],td input[data-f="i"]{margin-top:4px}
 .tot{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:460px;margin-left:auto;font-variant-numeric:tabular-nums}
 .tot .r{text-align:right}
 .tot .big{font-size:1.2rem;font-weight:700;border-top:2px solid var(--steel);padding-top:4px;color:var(--steel)}
@@ -66,7 +67,7 @@ tr.adic{background:var(--warnbg)}
   #pPrecios{display:none!important}
   .logo{height:64px;padding:0}
   ::placeholder{color:transparent}
-  .vacio{display:none!important}
+  .vacio,select.ph,select.otro-sel{display:none!important}
 }
 </style>
 </head>
@@ -178,7 +179,7 @@ tr.adic{background:var(--warnbg)}
     <button onclick="plantilla('com')">Plantilla comercial / galpón</button>
     <button onclick="agregar()">+ Agregar fila</button>
   </div>
-  <p class="hint no-print">Elegí o escribí un rubro de tu lista de precios (pestaña Precios) y el valor se completa solo. Si escribís otro nombre, cargás el precio a mano.</p>
+  <p class="hint no-print">Elegí un rubro de tu lista de precios (pestaña Precios) y el valor se completa solo. Con "Otro (escribir)" ponés el nombre y el precio a mano.</p>
   <datalist id="sectores">
     <option value="Tableros"><option value="Interior"><option value="Galpón/Comercio"><option value="Exterior/Cartelería">
   </datalist>
@@ -297,8 +298,8 @@ function dibujar() {
   sincronizar();
   $('filas').innerHTML = filas.map((r, n) => `
     <tr class="${r.a ? 'adic' : ''}" data-n="${n}">
-      <td><input data-f="s" list="sectores" value="${esc(r.s)}" placeholder="Elegí o escribí"></td>
-      <td><input data-f="i" list="rubros" value="${esc(r.i)}" placeholder="Escribí o elegí de la lista"></td>
+      <td>${celdaSector(r, n)}</td>
+      <td>${celdaRubro(r)}</td>
       <td><select data-f="u" ${r.ref ? 'disabled' : ''}>${opts(UNIDADES, r.u)}</select></td>
       <td><input data-f="q" type="number" min="0" step="any" value="${r.q}" style="width:75px"></td>
       <td><input data-f="p" type="number" min="0" step="any" value="${r.p}" style="width:110px" ${r.ref ? 'readonly class="ligado" title="Precio tomado de la lista de precios base"' : ''}></td>
@@ -308,7 +309,29 @@ function dibujar() {
     </tr>`).join('');
   totales();
 }
-function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false, ref: ''}); dibujar(); }
+// Celda de sector: lista desplegable + campo de texto si elegís "Otro"
+function celdaSector(r, n) {
+  const s = String(r.s || '').trim();
+  const otros = [...new Set(filas.filter((x, k) => k !== n).map(x => String(x.s || '').trim()))]
+    .filter(x => x && !SECTORES.includes(x)); // sectores escritos a mano en otras filas
+  const lista = [...SECTORES, ...otros];
+  const v = r.sm ? '__otro' : lista.includes(s) ? s : s ? '__otro' : '';
+  const o = [`<option value=""${v === '' ? ' selected' : ''}>Elegí un sector…</option>`]
+    .concat(lista.map(x => `<option value="${esc(x)}"${v === x ? ' selected' : ''}>${esc(x)}</option>`),
+            `<option value="__otro"${v === '__otro' ? ' selected' : ''}>Otro (escribir)…</option>`).join('');
+  return `<select data-f="ss" class="${v === '' ? 'ph' : v === '__otro' ? 'otro-sel' : ''}">${o}</select>` +
+    (v === '__otro' ? `<input data-f="s" value="${esc(r.s)}" placeholder="Escribí el sector">` : '');
+}
+// Celda de rubro: ítems de la lista de precios + "Otro" (precio a mano)
+function celdaRubro(r) {
+  const v = r.ref ? r.ref : (r.m || String(r.i || '').trim()) ? '__otro' : '';
+  const o = [`<option value=""${v === '' ? ' selected' : ''}>Elegí un rubro…</option>`]
+    .concat(precios.map(x => `<option value="${x.id}"${v === x.id ? ' selected' : ''}>${esc(x.n.trim() || '(sin nombre)')}</option>`),
+            `<option value="__otro"${v === '__otro' ? ' selected' : ''}>Otro (escribir a mano)…</option>`).join('');
+  return `<select data-f="ri" class="${v === '' ? 'ph' : v === '__otro' ? 'otro-sel' : ''}">${o}</select>` +
+    (v === '__otro' ? `<input data-f="i" value="${esc(r.i)}" placeholder="Escribí el rubro">` : '');
+}
+function agregar() { filas.push({s: '', i: '', u: 'boca', q: 1, p: 0, a: false, ref: '', sm: false, m: false}); dibujar(); }
 function plantilla(k) {
   if (filas.length && !confirm('Esto reemplaza las filas actuales. ¿Continuar?')) return;
   filas = PLANTILLAS[k].map(([s, n, q]) => {
@@ -372,21 +395,20 @@ $('listaPrecios').addEventListener('click', e => {
 $('filas').addEventListener('input', e => {
   const f = e.target.dataset.f; if (!f) return;
   const tr = e.target.closest('tr'), r = filas[tr.dataset.n];
+  if (f === 'ss') { // select de sector
+    const v = e.target.value;
+    if (v === '__otro') r.sm = true; else { r.sm = false; r.s = v; }
+    dibujar(); return;
+  }
+  if (f === 'ri') { // select de rubro: ítem de la lista, "otro" (a mano) o vacío
+    const v = e.target.value;
+    if (v === '__otro') { r.ref = ''; r.m = true; }
+    else if (v === '') { r.ref = ''; r.m = false; r.i = ''; }
+    else { r.ref = v; r.m = false; }
+    dibujar(); return;
+  }
   r[f] = f === 'a' ? e.target.checked : e.target.value;
   if (f === 'a') tr.classList.toggle('adic', r.a);
-  if (f === 'i') { // ¿el nombre coincide con un ítem de la lista de precios?
-    const nom = e.target.value.trim().toLowerCase();
-    const it = nom && precios.find(x => x.n.trim().toLowerCase() === nom);
-    const nuevaRef = it ? it.id : '';
-    if (nuevaRef !== (r.ref || '')) { // cambió el vínculo: redibujar y devolver el foco al campo
-      r.ref = nuevaRef;
-      const n = tr.dataset.n, len = e.target.value.length;
-      dibujar();
-      const campo = $('filas').querySelector(`tr[data-n="${n}"] [data-f="i"]`);
-      campo.focus(); campo.setSelectionRange(len, len);
-      return;
-    }
-  }
   tr.querySelector('.sub').textContent = money(num(r.q) * num(r.p));
   totales();
 });
