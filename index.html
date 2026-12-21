@@ -693,37 +693,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 }
 </script>
-<script type="module">
-  // Importa los módulos necesarios desde el CDN de Firebase
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-  import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-  // Configuración de tu proyecto "Calculadora presupuesto"
-  const firebaseConfig = {
-    apiKey: "AIzaSyATNm0m8PpkR0RrHR5mcAFRiM0mBC7jGZA", // Reemplaza con tu API Key real
-    authDomain: "calculadora-presupuesto-7fd30.firebaseapp.com",
-    projectId: "calculadora-presupuesto-7fd30",
-    storageBucket: "calculadora-presupuesto-7fd30.firebasestorage.app",
-    messagingSenderId: "910584024545",
-    appId: "1:910584024545:web:ff7edaf73bfc99090f16a0" // Reemplaza con tu App ID real
-  };
-
-  // Inicializar Firebase
-  const app = initializeApp(firebaseConfig);
-  
-  // Inicializar servicios
-  const db = getFirestore(app);
-  const auth = getAuth(app);
-
-  // Ejemplo: Escuchar cambios en el estado de autenticación
-  auth.onAuthStateChanged(user => {
-    if (user) {
-      console.log("Usuario autenticado:", user.uid);
-    } else {
-      console.log("No hay usuario autenticado");
-    }
-  });
-</script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>

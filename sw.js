@@ -1,5 +1,5 @@
-const VERSION = 'presupuesto-epac-v7';
-const ARCHIVOS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const VERSION = 'presupuesto-epac-v8';
+const ARCHIVOS = ['./', 'index.html', 'sync.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)));
@@ -16,17 +16,34 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  if (e.request.mode === 'navigate') {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Otros orígenes: solo se cachea el SDK de Firebase (gstatic). Firestore/Auth van directo a la red.
+  if (url.origin !== location.origin) {
+    if (url.hostname === 'www.gstatic.com') {
+      e.respondWith(
+        caches.match(req).then(r => r || fetch(req).then(res => {
+          if (res.ok) { const copia = res.clone(); caches.open(VERSION).then(c => c.put(req, copia)); }
+          return res;
+        }))
+      );
+    }
+    return;
+  }
+
+  if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
+      fetch(req)
         .then(res => {
           const copia = res.clone();
-          caches.open(VERSION).then(c => c.put(e.request, copia));
+          caches.open(VERSION).then(c => c.put(req, copia));
           return res;
         })
-        .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
+        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
     );
     return;
   }
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  e.respondWith(caches.match(req).then(r => r || fetch(req)));
 });
