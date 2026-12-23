@@ -1,6 +1,6 @@
 {
-  "name": "GM Electricista · Presupuestos",
-  "short_name": "GM Presupuestos",
+  "name": "Presupuesto eléctrico",
+  "short_name": "Presupuesto",
   "description": "Calculadora y generador de presupuestos de mano de obra eléctrica",
   "start_url": "./",
   "scope": "./",
