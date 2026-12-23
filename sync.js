@@ -173,9 +173,9 @@ async function subir(x) {
 function syncHistorial() {
   const uid = user.uid;
   let primero = true;
-  const un = onSnapshot(collection(db, 'users', uid, 'presupuestos'), snap => {
+  const un = onSnapshot(collection(db, 'users', uid, 'presupuestos'), { includeMetadataChanges: true }, snap => {
     if (!user || user.uid !== uid) return;
-    if (primero && snap.metadata.fromCache) { setEstado('Sin conexión'); return; } // espera al servidor
+    if (primero && snap.metadata.fromCache) { setEstado(navigator.onLine ? 'Conectando…' : 'Sin conexión'); return; } // espera al servidor
     const lista = snap.docs.map(d => d.data());
     if (primero) {
       primero = false;
@@ -186,7 +186,7 @@ function syncHistorial() {
     lista.sort((a, b) => (b.upd || 0) - (a.upd || 0));
     try { localStorage.setItem(HIST_KEY, JSON.stringify(lista.slice(0, 40))); } catch (_) {}
     if (el('pHist').classList.contains('on')) dibujarHistorial();
-    setEstado(snap.metadata.hasPendingWrites ? 'Sincronizando…' : 'Sincronizado');
+    setEstado(snap.metadata.hasPendingWrites ? 'Sincronizando…' : (snap.metadata.fromCache ? 'Sin conexión' : 'Sincronizado'));
   }, e => setEstado(errTxt(e)));
   unsubs.push(un);
 }
@@ -237,7 +237,7 @@ async function pushPrecios() {
 function syncPrecios() {
   const uid = user.uid;
   let primero = true;
-  const un = onSnapshot(doc(db, 'users', uid, 'config', 'precios'), snap => {
+  const un = onSnapshot(doc(db, 'users', uid, 'config', 'precios'), { includeMetadataChanges: true }, snap => {
     if (!user || user.uid !== uid) return;
     if (primero && snap.metadata.fromCache) return;
     const remoto = snap.exists() ? snap.data() : null;

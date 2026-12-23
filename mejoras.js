@@ -253,6 +253,7 @@ function pintarVista() {
   document.querySelectorAll('#pPrecios .bar button').forEach(b => { if (/Restaurar|Importar/.test(b.textContent)) b.hidden = propia; });
   const aj = [...document.querySelectorAll('#pPrecios button')].find(b => /^Aplicar/.test(b.textContent.trim()));
   if (aj) aj.textContent = 'Aplicar a esta lista';
+  const bs = el('btnNuevaSeccion'); if (bs) bs.hidden = !propia;
   if (tituloPrecios) tituloPrecios.textContent = propia ? 'Mi lista de precios' : textoEPAC.h2;
   if (hintPrecios) hintPrecios.textContent = propia
     ? 'Esta lista es solo tuya y se guarda en tu cuenta. Tiene las mismas secciones que la lista EPAC: elegí la sección y cargá tus ítems con precio neto sin IVA.'
@@ -386,6 +387,47 @@ window.celdaRubro = function (r) {
     ((!soloMios || esPropio(x)) && !(esPropio(x) && !String(x.n || '').trim())));
   try { return _celdaRubro(r); } finally { precios = todos; }
 };
+
+// Nueva sección (solo en "Mi lista"): se crea con un primer ítem vacío para completar
+const dlgTexto = crearDialogo('dlgTexto', `
+  <h3 id="txTit"></h3>
+  <label><span id="txEt"></span><input id="txIn" maxlength="60"></label>
+  <div class="acc"><button type="button" id="txNo">Cancelar</button><button type="button" class="pri" id="txOk">Aceptar</button></div>`);
+function pedirTexto(tit, et, ph) {
+  return new Promise(resolve => {
+    const inp = el('txIn');
+    let hecho = false;
+    const fin = v => { if (hecho) return; hecho = true; dlgTexto.close(); resolve(v); };
+    el('txTit').textContent = tit; el('txEt').textContent = et;
+    inp.placeholder = ph || ''; inp.value = '';
+    el('txOk').onclick = () => fin(inp.value.trim());
+    el('txNo').onclick = () => fin(null);
+    inp.onkeydown = e => { if (e.key === 'Enter') fin(inp.value.trim()); };
+    dlgTexto.oncancel = () => { hecho = true; resolve(null); };
+    dlgTexto.showModal(); inp.focus();
+  });
+}
+const btnItem = [...document.querySelectorAll('#pPrecios .bar button')].find(b => /Agregar ítem/.test(b.textContent));
+if (btnItem) {
+  const bs = document.createElement('button');
+  bs.type = 'button'; bs.id = 'btnNuevaSeccion'; bs.textContent = '+ Nueva sección';
+  bs.onclick = async () => {
+    const nombre = await pedirTexto('Nueva sección', 'Nombre de la sección', 'Ej: Domótica, Iluminación LED…');
+    if (!nombre) return;
+    const existente = [...new Set(precios.map(x => x.seccion))].find(s => norm(s) === norm(nombre));
+    const sec = existente || nombre;
+    el('filtroTexto').value = '';
+    precios.unshift({ id: 'P-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), codigo: siguienteCodigo(),
+      seccion: sec, n: '', u: 'unidad', p: 0, cotizar: false, nota: '', lista: 'propia' });
+    dibujarPrecios();                       // actualiza el filtro de secciones
+    el('filtroSeccion').value = sec;
+    dibujarPrecios();
+    const f = document.querySelector('#listaPrecios tr[data-n]:not([hidden]) input[data-f="n"]');
+    if (f) f.focus();
+    aviso(existente ? `La sección «${sec}» ya existía: agregaste un ítem en ella.` : `Sección «${sec}» creada. Cargá su primer ítem.`);
+  };
+  btnItem.insertAdjacentElement('afterend', bs);
+}
 
 pintarVista();
 dibujarPrecios();
