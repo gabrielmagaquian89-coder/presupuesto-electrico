@@ -296,7 +296,7 @@ function limpiarLocal() {
     localStorage.removeItem(KEY);
     localStorage.removeItem(KEY + '_precios');
   } catch (_) {}
-  cargarEPACBase(); filas = []; dibujarPrecios(); dibujar();
+  precios = []; cargarEPACBase(); filas = []; dibujarPrecios(); dibujar();
 }
 
 onAuthStateChanged(auth, u => {

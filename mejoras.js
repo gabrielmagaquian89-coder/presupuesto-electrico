@@ -9,6 +9,10 @@ const el = id => document.getElementById(id);
 const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const campo = k => (document.querySelector(`[data-k="${k}"]`) || {}).value || '';
+const K_VISTA = 'presupuestoEPAC_v1_vista', K_SOLO = 'presupuestoEPAC_v1_soloMios';
+const esPropio = x => !!x && x.lista === 'propia';
+let vista = localStorage.getItem(K_VISTA) === 'propia' ? 'propia' : 'epac';
+let soloMios = localStorage.getItem(K_SOLO) === '1';
 
 /* ---------- Estilos y diálogos ---------- */
 const css = document.createElement('style');
@@ -148,12 +152,13 @@ function abrirPicker(cb, tit) {
 }
 function pintarPicker() {
   const toks = norm(el('pkQ').value).split(/\s+/).filter(Boolean);
-  const l = precios.filter(x => { const t = norm([x.codigo, x.seccion, x.n, x.nota].join(' ')); return toks.every(k => t.includes(k)); }).slice(0, 80);
+  const fuente = soloMios ? precios.filter(esPropio) : precios;
+  const l = fuente.filter(x => { const t = norm([x.codigo, x.seccion, x.n, x.nota].join(' ')); return (!esPropio(x) || String(x.n || '').trim()) && toks.every(k => t.includes(k)); }).slice(0, 80);
   el('pkLista').innerHTML = l.length ? l.map((x, i) => `
     <div class="pick${i === 0 ? ' sel' : ''}" data-id="${h(x.id)}">
-      <div><strong>${h(x.codigo)}</strong> · ${h(x.n)}<div class="hint">${h(x.seccion)}${x.cotizar ? ' · A cotizar' : ''}</div></div>
+      <div><strong>${h(x.codigo)}</strong> · ${h(x.n)}<div class="hint">${h(x.seccion)}${esPropio(x) ? ' · Mi lista' : ''}${x.cotizar ? ' · A cotizar' : ''}</div></div>
       <div class="der">${x.cotizar ? 'A cotizar' : money(x.p)}<div class="hint">${h(x.u)}</div></div>
-    </div>`).join('') : `<p class="hint">Sin resultados. Probá con otra palabra o usá «Otro (a mano)».</p>`;
+    </div>`).join('') : `<p class="hint">${soloMios && !fuente.length ? 'Tu lista está vacía. Cargá tus ítems en la pestaña Precios, opción «Mi lista».' : 'Sin resultados. Probá con otra palabra o usá «Otro (a mano)».'}</p>`;
 }
 el('pkQ').addEventListener('input', pintarPicker);
 el('pkQ').addEventListener('keydown', e => { if (e.key === 'Enter') { const p = el('pkLista').querySelector('.pick'); if (p) p.click(); } });
@@ -215,3 +220,173 @@ el('filas').addEventListener('click', e => {
   }, 'Buscar ítem para esta fila');
 });
 decorarFilas();
+
+
+/* ---------- 5) Lista de precios propia por usuario ---------- */
+// Los ítems propios viven en el mismo arreglo `precios` con lista:'propia'. Por eso se guardan en el
+// dispositivo y se sincronizan con la nube igual que el resto (sync.js), sin tocar la lista EPAC.
+function siguienteCodigo() {
+  const n = precios.filter(esPropio).map(x => parseInt((/^M-(\d+)$/.exec(x.codigo) || [])[1], 10) || 0);
+  return 'M-' + String((n.length ? Math.max(...n) : 0) + 1).padStart(3, '0');
+}
+
+// Selector de lista dentro de la pestaña de precios
+const tabPrecios = document.querySelector('#tabs button[data-t="pPrecios"]');
+if (tabPrecios) tabPrecios.textContent = 'Precios';
+const tituloPrecios = document.querySelector('#pPrecios > h2');
+const hintPrecios = document.querySelector('#pPrecios > p.hint');
+const textoEPAC = { h2: tituloPrecios && tituloPrecios.textContent, hint: hintPrecios && hintPrecios.textContent };
+const selWrap = document.createElement('div');
+selWrap.className = 'no-print';
+selWrap.style.margin = '8px 0';
+selWrap.innerHTML = `
+  <div class="bar" style="margin:0 0 6px">
+    <button type="button" data-l="epac">Lista EPAC 11/2026</button>
+    <button type="button" data-l="propia">Mi lista</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="soloMios"> Usar solo mi lista en Cómputo y buscadores</label>`;
+if (hintPrecios) hintPrecios.insertAdjacentElement('afterend', selWrap);
+
+function pintarVista() {
+  const propia = vista === 'propia';
+  selWrap.querySelectorAll('button[data-l]').forEach(b => b.classList.toggle('pri', b.dataset.l === vista));
+  document.querySelectorAll('#pPrecios .bar button').forEach(b => { if (/Restaurar|Importar/.test(b.textContent)) b.hidden = propia; });
+  const aj = [...document.querySelectorAll('#pPrecios button')].find(b => /^Aplicar/.test(b.textContent.trim()));
+  if (aj) aj.textContent = 'Aplicar a esta lista';
+  if (tituloPrecios) tituloPrecios.textContent = propia ? 'Mi lista de precios' : textoEPAC.h2;
+  if (hintPrecios) hintPrecios.textContent = propia
+    ? 'Esta lista es solo tuya y se guarda en tu cuenta. Tiene las mismas secciones que la lista EPAC: elegí la sección y cargá tus ítems con precio neto sin IVA.'
+    : textoEPAC.hint;
+}
+selWrap.querySelector('.bar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-l]'); if (!b) return;
+  vista = b.dataset.l;
+  try { localStorage.setItem(K_VISTA, vista); } catch (_) {}
+  pintarVista(); dibujarPrecios();
+});
+el('soloMios').checked = soloMios;
+el('soloMios').addEventListener('change', e => {
+  soloMios = e.target.checked;
+  try { localStorage.setItem(K_SOLO, soloMios ? '1' : '0'); } catch (_) {}
+  dibujar();
+});
+
+// La tabla muestra solo la lista elegida; en "Mi lista" la sección es un desplegable
+function decorarPrecios() {
+  const propia = vista === 'propia';
+  const tb = el('listaPrecios');
+  const secs = [...new Set(precios.map(x => x.seccion).filter(Boolean))].sort();
+  let visibles = 0;
+  tb.querySelectorAll('tr.msg-vacio').forEach(r => r.remove());
+  tb.querySelectorAll('tr[data-n]').forEach(tr => {
+    const x = precios[tr.dataset.n]; if (!x) return;
+    const mostrar = esPropio(x) === propia;
+    tr.hidden = !mostrar;
+    if (!mostrar) return;
+    visibles++;
+    const inp = esPropio(x) && tr.querySelector('input[data-f="seccion"]');
+    if (inp) {
+      const sel = document.createElement('select');
+      sel.dataset.f = 'seccion'; sel.style.width = '150px';
+      sel.innerHTML = (secs.includes(x.seccion) ? secs : [...secs, x.seccion]).map(s => `<option${s === x.seccion ? ' selected' : ''}>${h(s)}</option>`).join('');
+      inp.replaceWith(sel);
+    }
+  });
+  if (propia) {
+    // se quita el mensaje original (habla de la lista EPAC) y se pone uno propio si no hay filas
+    [...tb.children].forEach(tr => { if (!tr.dataset.n && !tr.classList.contains('msg-vacio')) tr.remove(); });
+    if (!visibles) {
+      const hayPropios = precios.some(esPropio);
+      tb.insertAdjacentHTML('beforeend', `<tr class="msg-vacio"><td colspan="7" class="hint" style="padding:10px">${
+        hayPropios ? 'No hay ítems para este filtro.' : 'Tu lista está vacía. Tocá <strong>+ Agregar ítem</strong> para cargar el primero.'}</td></tr>`);
+    }
+  }
+}
+const _dibujarPrecios = window.dibujarPrecios;
+window.dibujarPrecios = function () { _dibujarPrecios(); decorarPrecios(); };
+// Los filtros llaman a la función original directamente, así que se vuelve a decorar después
+el('filtroTexto').addEventListener('input', decorarPrecios);
+el('filtroSeccion').addEventListener('change', decorarPrecios);
+
+// Agregar ítem: en "Mi lista" crea un ítem propio con código M-001, M-002…
+window.agregarPrecio = function () {
+  const sec = el('filtroSeccion').value || 'Varios';
+  el('filtroTexto').value = '';
+  const it = { id: 'CUSTOM-' + Date.now().toString(36), codigo: 'PROP', seccion: sec, n: '', u: 'unidad', p: 0, cotizar: false, nota: '' };
+  if (vista === 'propia') {
+    it.lista = 'propia';
+    it.id = 'P-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    it.codigo = siguienteCodigo();
+  }
+  precios.unshift(it);
+  dibujarPrecios();
+  const f = document.querySelector('#listaPrecios tr[data-n]:not([hidden]) input[data-f="n"]');
+  if (f) f.focus();
+};
+
+// Ajuste (%): solo sobre la lista que se está viendo
+window.ajustar = function () {
+  const a = num(el('ajuste').value);
+  if (!a) return aviso('Ingresá un porcentaje.');
+  const propia = vista === 'propia';
+  precios.forEach(x => { if (!x.cotizar && esPropio(x) === propia) x.p = Math.round(x.p * (1 + a / 100)); });
+  el('ajuste').value = ''; dibujarPrecios(); dibujar();
+  aviso(`Ajuste del ${a}% aplicado a ${propia ? 'Mi lista' : 'la lista EPAC'}.`);
+};
+
+// Restaurar la base EPAC no borra los ítems propios
+const _cargarEPACBase = window.cargarEPACBase;
+window.cargarEPACBase = function () {
+  const propios = precios.filter(esPropio);
+  _cargarEPACBase();
+  precios.push(...propios);
+};
+
+// Importar JSON EPAC: reemplaza solo la lista EPAC
+const impViejo = el('impEPAC');
+if (impViejo) {
+  const impNuevo = impViejo.cloneNode(true);   // clonar saca el listener original
+  impViejo.replaceWith(impNuevo);
+  impNuevo.addEventListener('change', e => {
+    const file = e.target.files[0]; if (!file) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const d = JSON.parse(fr.result);
+        const arr = Array.isArray(d) ? d : (d.items || []);
+        const nuevos = arr.map((it, idx) => ({
+          id: it.codigo || it.id || ('IMP-' + idx), codigo: it.codigo || '', seccion: it.seccion || 'General',
+          n: it.item || it.n || '', u: UNIDADES.includes(it.unidad || it.u) ? (it.unidad || it.u) : 'unidad',
+          p: num(it.precio ?? it.p), cotizar: Boolean(it.cotizar), nota: it.nota || ''
+        }));
+        precios = [...nuevos, ...precios.filter(esPropio)];
+        dibujarPrecios(); dibujar(); aviso('Tarifario EPAC importado.');
+      } catch (_) { aviso('JSON inválido.'); }
+    };
+    fr.readAsText(file); e.target.value = '';
+  });
+}
+
+// Abrir un presupuesto viejo restaura su lista de precios, pero nunca pisa tus ítems propios
+const _aplicar = window.aplicar;
+window.aplicar = function (d) {
+  const propios = precios.filter(esPropio);
+  _aplicar(d);
+  if (propios.length || precios.some(esPropio)) {
+    precios = precios.filter(x => !esPropio(x)).concat(propios);
+    sincronizar(); dibujarPrecios(); dibujar();
+  }
+};
+
+// Cómputo: solo ítems con nombre de tu lista (o todos, según la opción); el ítem ya elegido siempre se ve
+const _celdaRubro = window.celdaRubro;
+window.celdaRubro = function (r) {
+  const todos = precios;
+  precios = todos.filter(x => x.id === r.ref ||
+    ((!soloMios || esPropio(x)) && !(esPropio(x) && !String(x.n || '').trim())));
+  try { return _celdaRubro(r); } finally { precios = todos; }
+};
+
+pintarVista();
+dibujarPrecios();
+dibujar();
