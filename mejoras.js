@@ -22,7 +22,7 @@ dialog.dlg::backdrop{background:rgba(20,30,40,.55)}
 dialog.dlg h3{margin:0 0 8px;color:var(--steel)}
 .dlg .lista{display:grid;gap:6px;margin-top:10px;max-height:52vh;overflow:auto}
 .dlg .pick{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:5px;padding:8px 10px;background:#fafbfd;cursor:pointer}
-.dlg .pick:hover,.dlg .pick.sel{border-color:var(--blue);background:#edf3fa}
+.dlg .pick:hover,.dlg .pick.sel{border-color:var(--blue);background:#e9f6ee}
 .dlg .pick .der{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .dlg .acc{display:flex;gap:6px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .btn-buscar{padding:3px 6px;margin-right:3px}
