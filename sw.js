@@ -1,4 +1,4 @@
-const VERSION = 'presupuesto-epac-v13';
+const VERSION = 'presupuesto-epac-v14';
 const ARCHIVOS = ['./', 'index.html', 'sync.js', 'mejoras.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
